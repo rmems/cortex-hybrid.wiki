@@ -1,5 +1,9 @@
 # Optional Sentry
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 Feature flag: **`sentry`** → optional dep `sentry = 0.48`.
 
 When enabled, crate root re-exports the full Sentry SDK:

@@ -1,5 +1,9 @@
 # MoE Router (`OlmoeRouter`)
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 Public API in `src/moe/mod.rs`. Family-aware GGUF-backed router for top-k expert selection.
 
 ## Types

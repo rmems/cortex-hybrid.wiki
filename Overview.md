@@ -1,5 +1,9 @@
 # Overview
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 Wiki map for **Limen-Neural/cortex-tensor**, grounded in package `main` @ `37c5a21` and the in-repo README architecture / boundary docs.
 
 Devin org wiki (if available):  

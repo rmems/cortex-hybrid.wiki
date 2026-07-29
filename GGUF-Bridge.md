@@ -1,5 +1,9 @@
 # GGUF Bridge
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 Consumer-side checkpoint access in `src/moe/checkpoint.rs`, constants in `gguf.rs`, dequant in `dequant.rs`.
 
 ## Supported tensor types
