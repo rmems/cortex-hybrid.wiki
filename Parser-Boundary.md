@@ -19,7 +19,7 @@ Coordination issues **#8** (GGUF / engram-parser) and **#9** (Safetensors).
 
 ## Freeze policy
 
-While [engram-parser#7](https://github.com/Limen-Neural/engram-parser/issues/7) lands:
+While [engram-parser#7](https://github.com/rmems/engram-parser/issues/7) lands:
 
 - **No** new parser paths, dtypes, or GGUF format enhancements in `checkpoint.rs`, `gguf.rs`, or widening dequant dtype set
 - Known gaps (BF16, Q6_K, IQ3_*, `ggml_type_label`, wire-type-31 ≠ IQ3_M discipline) park on engram-parser

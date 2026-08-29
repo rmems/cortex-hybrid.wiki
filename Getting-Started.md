@@ -8,7 +8,7 @@
 
 ```toml
 [dependencies]
-cortex-tensor = { git = "https://github.com/Limen-Neural/cortex-tensor", branch = "main" }
+cortex-tensor = { git = "https://github.com/rmems/cortex-tensor", branch = "main" }
 ```
 
 Optional Sentry:

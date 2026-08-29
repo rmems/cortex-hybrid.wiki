@@ -28,13 +28,13 @@ Tensor / ops ──► Transformer blocks / LM
 
 | Area | Owner / note |
 |------|----------------|
-| Canonical GGUF v3 parse + expert raw extract | [`engram-parser`](https://github.com/Limen-Neural/engram-parser) (#8) |
+| Canonical GGUF v3 parse + expert raw extract | [`engram-parser`](https://github.com/rmems/engram-parser) (#8) |
 | Safetensors manifests / MoE discovery | planned `safetensors-parser` (#9) |
 | CUDA / GPU execution | Never — consume `Tensor` elsewhere |
 | Autograd | Non-goal |
 | Tokenization | Pair with external tokenizer |
-| SNN dynamics | [`neuromod`](https://github.com/Limen-Neural/neuromod) |
-| ANN→SNN orchestration | [`hybrid-fusion`](https://github.com/Limen-Neural/hybrid-fusion) |
+| SNN dynamics | [`neuromod`](https://github.com/rmems/neuromod) |
+| ANN→SNN orchestration | [`hybrid-fusion`](https://github.com/rmems/hybrid-fusion) |
 
 ## Forbidden deps
 

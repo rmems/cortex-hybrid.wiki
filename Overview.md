@@ -4,7 +4,7 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Wiki map for **Limen-Neural/cortex-tensor**, grounded in package `main` @ `37c5a21` and the in-repo README architecture / boundary docs.
+Wiki map for **rmems/cortex-tensor**, grounded in package `main` @ `37c5a21` and the in-repo README architecture / boundary docs.
 
 Devin org wiki (if available):  
 https://app.devin.ai/org/your-organization-d33af45a/wiki/Limen-Neural/cortex-tensor?branch=main
