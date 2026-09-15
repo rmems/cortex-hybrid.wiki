@@ -1,0 +1,37 @@
+Overview.md
+  s_415044044e6f2c::t_961c3b9bc98228 25
+  s_415044044e6f2c::t_523480966b4d8d 35-37
+Ecosystem.md
+  s_415044044e6f2c::t_64e374c2df8670 26-28
+  s_415044044e6f2c::t_b33ea6786dd960 10
+  s_415044044e6f2c::t_eb3bc5000dfb14 15
+Architecture.md
+  s_415044044e6f2c::t_2852825378e5d8 54-56
+  s_415044044e6f2c::t_05a8cc5c6741e0 32
+Parser-Boundary.md
+  s_415044044e6f2c::t_d064ba8340edbe 22,26,29,31-33
+  s_415044044e6f2c::t_598b739a4c5520 42-44
+  s_415044044e6f2c::t_f804df42ef81e3 7
+Home.md
+  s_415044044e6f2c::t_efa52e50ca7490 33
+  s_415044044e6f2c::t_d845d426541475 56-58
+GGUF-Bridge.md
+  s_415044044e6f2c::t_208a8d3b533db9 30
+  s_415044044e6f2c::t_42fb38d41a9e6b 52-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "a70db8d345518962142ebe2196396d0de5189085",
+  "prompts": {},
+  "sessions": {
+    "s_415044044e6f2c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "1d4aaf18-574a-4711-ae62-14510f47480a",
+        "model": "cursor-grok-4.6-xhigh"
+      },
+      "human_author": "Raul Cardenas Montoya <montoyaraul34@gmail.com>"
+    }
+  }
+}
