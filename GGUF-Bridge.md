@@ -27,7 +27,7 @@ Consumer-side checkpoint access in `src/moe/checkpoint.rs`, constants in `gguf.r
 
 - Tensor directory + metadata
 - `f32_tensor` / embedding extraction with dequant for supported quants
-- Layout parse is **frozen for enhancements** pending `engram-parser` extraction (#8)
+- Layout parse is **frozen for enhancements** until #47 wraps `parse_checkpoint_layout` around engram-parser 0.2.0 (blocked on engram-parser#45)
 
 ## Dequant (`dequant.rs`)
 
@@ -49,6 +49,6 @@ Gate matmul supports both `[hidden, experts]` and `[experts, hidden]` F32 layout
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `37c5a21` (main)*
+*Last updated: September 14, 2026*
+*Updated by: Cursor agent*
+*Package tip reference: `38b9efb` (main) + #32 retarget*

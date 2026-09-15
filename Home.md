@@ -30,7 +30,7 @@
 | [MoE Router](MoE-Router) | `OlmoeRouter`, routing modes |
 | [GGUF Bridge](GGUF-Bridge) | Checkpoint, dequant, quant types |
 | [Model Families](Model-Families) | Adapters and synapse sources |
-| [Parser Boundary](Parser-Boundary) | engram-parser / safetensors plan |
+| [Parser Boundary](Parser-Boundary) | engram-parser (GGUF + `safetensors` feature) |
 | [Errors](Errors) | `CortexError` / `HybridError` |
 | [Sentry](Sentry) | Optional monitoring feature |
 | [CI and Quality](CI-and-Quality) | GHA, Azure, Codecov, Qodana, Snyk |
@@ -53,6 +53,6 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `37c5a21` (main, through PR #21)*
+*Last updated: September 14, 2026*
+*Updated by: Cursor agent*
+*Package tip reference: `38b9efb` (main) + #32 retarget*

@@ -29,7 +29,7 @@ Tensor / ops ──► Transformer blocks / LM
 | Area | Owner / note |
 |------|----------------|
 | Canonical GGUF v3 parse + expert raw extract | [`engram-parser`](https://github.com/rmems/engram-parser) (#8) |
-| Safetensors manifests / MoE discovery | planned `safetensors-parser` (#9) |
+| Safetensors manifests / MoE discovery | [`engram-parser`](https://github.com/rmems/engram-parser) feature `safetensors` (#9, #32) |
 | CUDA / GPU execution | Never — consume `Tensor` elsewhere |
 | Autograd | Non-goal |
 | Tokenization | Pair with external tokenizer |
@@ -51,6 +51,6 @@ Surgically extracted from a larger hybrid codebase (`corinth-canal` / historical
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `37c5a21` (main)*
+*Last updated: September 14, 2026*
+*Updated by: Cursor agent*
+*Package tip reference: `38b9efb` (main) + #32 retarget*

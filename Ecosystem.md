@@ -7,13 +7,12 @@
 | Crate | Role relative to cortex-tensor |
 |-------|--------------------------------|
 | **cortex-tensor** (this) | f32 tensor math, transformer blocks, MoE routing + dequant |
-| **[engram-parser](https://github.com/rmems/engram-parser)** | Canonical GGUF v3 + per-expert raw weights (incoming) |
-| **safetensors-parser** (planned) | Safetensors header/manifest/MoE discovery (#9) |
+| **[engram-parser](https://github.com/rmems/engram-parser)** | Canonical GGUF v3 + per-expert raw weights; Safetensors inspect behind feature `safetensors` |
 | **[hybrid-fusion](https://github.com/rmems/hybrid-fusion)** | ANN→SNN orchestration |
 | **[neuromod](https://github.com/rmems/neuromod)** | SNN neuron dynamics (downstream) |
 | **corinth-canal** (rmems) | Reference only — one-way copy; no dependency |
 
-Boundary matrix: Linear LIM-9 (Rust runtime/deployment). Tracking: issues #5 (boundary doc), #8 (GGUF), #9 (Safetensors).
+Boundary matrix: Linear LIM-9 (Rust runtime/deployment). Tracking: issues #5 (boundary doc), #8 (GGUF), #9 / #32 (Safetensors provider), #47 (consume engram-parser 0.2.0).
 
 SAAQ / Surrogate_Viz consumers use router metadata (`synapse_source`, tensor names) for calibration artifacts — external to this crate.
 
@@ -24,6 +23,6 @@ SAAQ / Surrogate_Viz consumers use router metadata (`synapse_source`, tensor nam
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `37c5a21` (main)*
+*Last updated: September 14, 2026*
+*Updated by: Cursor agent*
+*Package tip reference: `38b9efb` (main) + #32 retarget*

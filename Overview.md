@@ -22,7 +22,7 @@ https://app.devin.ai/org/your-organization-d33af45a/wiki/Limen-Neural/cortex-ten
 | [MoE Router](MoE-Router) | Routing API |
 | [GGUF Bridge](GGUF-Bridge) | Checkpoint I/O |
 | [Model Families](Model-Families) | Family + synapse |
-| [Parser Boundary](Parser-Boundary) | #8 / #9 coordination |
+| [Parser Boundary](Parser-Boundary) | #8 / #32 / #47 coordination |
 | [Errors](Errors) | Error taxonomy |
 | [Sentry](Sentry) | Optional feature |
 | [CI and Quality](CI-and-Quality) | Pipelines |
@@ -32,6 +32,6 @@ https://app.devin.ai/org/your-organization-d33af45a/wiki/Limen-Neural/cortex-ten
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `37c5a21` (main)*
+*Last updated: September 14, 2026*
+*Updated by: Cursor agent*
+*Package tip reference: `38b9efb` (main) + #32 retarget*
