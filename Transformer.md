@@ -4,7 +4,7 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Modules under `src/transformer/`.
+Modules under `src/transformer/`. Part of the dense CPU reference backend; also lowerable to an `AnnTopology` via `ReferenceExecutor::from_transformer`.
 
 ## Public re-exports
 
@@ -16,7 +16,7 @@ pub use model::{TransformerConfig, TransformerLM};
 
 ## MultiHeadAttention
 
-Scaled multi-head dot-product attention with **causal masking**. Weights are dense `Tensor`s (Q/K/V/out projections). Constructed with `new(dim, num_heads)`.
+Scaled multi-head dot-product attention with **causal masking**. Weights are dense `Tensor`s (Q/K/V/out projections). Constructed with `new(dim, num_heads)`. Fallible forward paths use the finite-value softmax policy.
 
 ## TransformerBlock
 
@@ -33,19 +33,21 @@ token embed + pos embed → N × TransformerBlock → final LN → LM head
 | API | Behavior |
 |-----|----------|
 | `TransformerConfig::tiny()` | Small config for tests |
-| `TransformerLM::new(cfg)` | Random/init weights for forward smoke |
-| `forward(token_ids)` | Logits `[seq, vocab]` |
-| `hidden_states(token_ids)` | Post-block hidden before LM head (fusion hook) |
+| `TransformerConfig::olmo_1b()` | Larger named config |
+| `TransformerLM::try_new` / `new` | Init weights |
+| `try_forward` / `forward` | Logits `[seq, vocab]` |
+| `try_hidden_states` / `hidden_states` | Post-block hidden before LM head |
 | `param_count()` | Estimated params |
 
-Requires `seq_len ≤ max_seq_len`.
+Requires `seq_len ≤ max_seq_len`. Prefer `try_*` in new code.
 
-## Tests
+## Related
 
-`test_tiny_forward`, `test_hidden_states` in `model.rs`.
+- [Stage](Stage)
+- [Tensor Ops](Tensor-Ops)
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `37c5a21` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `a531c7c` (main)*

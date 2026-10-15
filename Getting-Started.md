@@ -11,65 +11,77 @@
 cortex-tensor = { git = "https://github.com/rmems/cortex-tensor", branch = "main" }
 ```
 
-Optional Sentry:
+Optional SNN adapters:
 
 ```toml
-cortex-tensor = { git = "...", features = ["sentry"] }
+cortex-tensor = { git = "https://github.com/rmems/cortex-tensor", branch = "main", features = ["neuromod"] }
+# or: features = ["axon-encoder"]
 ```
+
+MSRV: Rust **1.98.1**.
 
 ## Tensor matmul
 
+Prefer fallible `try_*` APIs in new code; panic-style wrappers remain for pre-1.0 compatibility.
+
 ```rust
-use cortex_tensor::tensor::ops::matmul;
+use cortex_tensor::tensor::ops::try_matmul;
 use cortex_tensor::Tensor;
 
-let a = Tensor::from_vec(vec![1.0, 2.0, 3.0, 4.0], &[2, 2]);
-let b = Tensor::from_vec(vec![1.0, 0.0, 0.0, 1.0], &[2, 2]);
-let c = matmul(&a, &b);
+let a = Tensor::try_from_vec(vec![1.0, 2.0, 3.0, 4.0], &[2, 2])?;
+let b = Tensor::try_from_vec(vec![1.0, 0.0, 0.0, 1.0], &[2, 2])?;
+let c = try_matmul(&a, &b)?;
 assert_eq!(c.shape(), &[2, 2]);
 ```
 
-## Transformer block
-
-```rust
-use cortex_tensor::transformer::{MultiHeadAttention, TransformerBlock};
-
-let attn = MultiHeadAttention::new(/* dim */ 512, /* num_heads */ 8);
-let block = TransformerBlock::new(/* dim */ 512, /* num_heads */ 8, /* mlp_dim */ 2048);
-```
-
-Tiny LM forward:
+## Transformer LM
 
 ```rust
 use cortex_tensor::transformer::{TransformerConfig, TransformerLM};
 
-let model = TransformerLM::new(TransformerConfig::tiny());
-let logits = model.forward(&[1u32, 42, 100, 7]);
+let model = TransformerLM::try_new(TransformerConfig::tiny())?;
+let logits = model.try_forward(&[1u32, 42, 100, 7])?;
 // shape: [seq_len, vocab_size]
 ```
 
 ## MoE router
 
 ```rust
-use cortex_tensor::moe::{OlmoeRouter, RoutingMode};
+use cortex_tensor::moe::{ExtractTokenOptions, MoeRouter, RoutingMode};
 use cortex_tensor::types::EMBEDDING_DIM;
 
 // Stub (empty path) — no file needed
-let mut router = OlmoeRouter::load_with_mode("", 8, 2, RoutingMode::StubUniform)?;
+let mut router = MoeRouter::load_with_mode("", 8, 2, RoutingMode::StubUniform)?;
 let out = router.forward(&vec![0.1; EMBEDDING_DIM])?;
 
 // Real GGUF
-let mut router = OlmoeRouter::load_with_mode(
+let mut router = MoeRouter::load_with_mode(
     "path/to/model.gguf",
     0,  // 0 → use checkpoint expert_count
     0,  // 0 → use expert_used_count
     RoutingMode::DenseSim,
 )?;
-let emb = router.extract_token_embedding(42)?; // normalized to EMBEDDING_DIM
+// Native hidden_size by default; use for_projector_forward when calling forward:
+let emb = router.extract_token_embedding_with_options(
+    42,
+    ExtractTokenOptions::for_projector_forward(),
+)?;
 let out = router.forward(&emb)?;
 ```
 
-`forward` expects length **`EMBEDDING_DIM` (2048)**. Use `extract_token_embedding` or `normalize`/`resample` paths for other widths.
+`forward` expects length **`EMBEDDING_DIM` (2048)**.
+
+## Spiking MoE (optional `neuromod`)
+
+```rust
+use cortex_tensor::moe::MoeRouter;
+use cortex_tensor::snn::{NeuromodNetwork, RateEncoder, SpikingMoeRouter, SpikeCountDecoder};
+
+let router = MoeRouter::load("model.gguf", 0, 2)?;
+let backend = NeuromodNetwork::new(/* lif */ 8, /* izh */ 0, /* channels */ 8)?;
+let mut hybrid = SpikingMoeRouter::new(router, backend, RateEncoder::default(), SpikeCountDecoder)?;
+let out = hybrid.forward(&embedding)?; // or forward_frozen
+```
 
 ## Build / test
 
@@ -82,12 +94,14 @@ cargo fmt --all -- --check
 
 ## Next
 
+- [Stage](Stage)
 - [Tensor](Tensor)
 - [MoE Router](MoE-Router)
+- [SNN](SNN)
 - [Parser Boundary](Parser-Boundary)
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `37c5a21` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `a531c7c` (main)*

@@ -6,11 +6,12 @@
 
 ```bash
 cargo test
+cargo test --all-features
 ```
 
 ## Tensor / transformer
 
-In-module tests for shape, transpose, softmax, GELU, tiny LM forward, hidden states.
+In-module tests for shape, transpose, softmax, GELU, tiny LM `try_forward`, hidden states, overflow-safe construction.
 
 ## MoE (`moe/tests.rs` + routing tests)
 
@@ -19,21 +20,35 @@ In-module tests for shape, transpose, softmax, GELU, tiny LM forward, hidden sta
 | Stub load | quant `stub`, not loaded |
 | StubUniform forward | equal expert weights |
 | DenseSim | synthetic/real gate via temp GGUF fixture |
-| SpikingSim | membrane activity + `reset_state` |
+| Top-k ties / NaN | deterministic order; `NanRoutingScore` |
+| Token extract | native `hidden_size`; `ExtractTokenOptions` |
 | Q5_K dequant smoke | full block loop |
 | Optional real checkpoint | `GGUF_CHECKPOINT_PATH` env → `probe_model` |
 
+Embedded SpikingSim membrane tests are gone; see `snn/tests.rs`.
+
+## Integration / golden suites (`tests/`)
+
+| File | Role |
+|------|------|
+| `reference_goldens.rs` | Frozen reference-backend golden vectors (#73) |
+| `reference_serde.rs` | Versioned reference JSON (`schema_version: 1`) |
+| `stage_execution.rs` | `AnnTopology` / `ReferenceExecutor` parity |
+| `public_api_compat.rs` | Public API smoke |
+| `fixtures/REFERENCE_GOLDENS.md` | Golden documentation |
+
 ## Fixtures
 
-`moe/test_fixtures.rs` builds temporary GGUF-like blobs for CI without large models.
+`moe/test_fixtures.rs` builds temporary GGUF-like blobs for CI without large models. Reference JSON fixtures live under `tests/fixtures/`.
 
 ## Guidance
 
 - Keep default tests free of huge GGUF downloads.
 - Use env path only for optional integration probes.
+- Prefer `try_*` paths in new tests.
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `37c5a21` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `a531c7c` (main)*

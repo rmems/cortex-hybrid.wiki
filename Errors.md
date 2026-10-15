@@ -14,20 +14,28 @@ pub type Result<T> = std::result::Result<T, CortexError>;
 
 | Variant | Domain |
 |---------|--------|
-| `ShapeMismatch` | Tensor shapes |
+| `RankMismatch` / `ShapeMismatch` / `DimMismatch` | Tensor shapes / axes |
 | `MatmulDim` | Matmul inner dim |
 | `IndexOutOfBounds` | Axis index |
-| `InvalidConfig` | Config / override / expert counts |
+| `TokenIndex` | OOV embedding ids |
+| `InvalidEpsilon` / `ZeroWidth` | Norm kernels |
+| `SizeOverflow` | Checked numel / stride products |
+| `InvalidConfig` | Config / expert counts |
 | `ModelLoad` | Path + reason |
 | `UnsupportedFormat` | Quant / arch / tensor layout |
 | `MissingTensor` | Named tensor absent |
 | `InputLengthMismatch` | Embedding / id length |
-| `OlmoeForward` | Router forward failures |
-| `Io` / `Serde` | From std / json |
+| `MoeForward` | Router forward failures |
+| `NanRoutingScore` | NaN gate / membrane scores |
+| `SnnBackend` / `SnnChannelMismatch` / `SnnNan` / `SnnSpikeOutOfRange` | SNN adapters |
+| `InvalidStageId` / `InvalidTopology` / `UnsupportedStage` / `MissingStageParams` / `StageInputArity` / `StageInputKind` / `StageDTypeMismatch` / `MissingStageBinding` / `StageFailed` | Stage layer |
+| `Io` / `Serde` / `SerdeInputTooLarge` | std / json / bounded fixtures |
 | `Msg` | Catch-all string |
+
+`OlmoeForward` was renamed to `MoeForward`. Exhaustive matches on `CortexError` must account for the stage and SNN variants.
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `37c5a21` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `a531c7c` (main)*

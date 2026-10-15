@@ -6,34 +6,32 @@
 
 ## GitHub Actions — `rust.yml`
 
-Triggers: push/PR to `main`.
+Triggers: push/PR to `main`. Toolchain: Rust **1.98.1**.
 
 | Step | Notes |
 |------|-------|
-| Build / test | `cargo build`, `cargo test` |
+| Build | `cargo build --verbose --all-features` |
+| Test | `--all-features` and default-features runs |
 | Coverage | `cargo-llvm-cov` → `lcov.info` → Codecov if `CODECOV_TOKEN` |
 | fmt | `cargo fmt --all -- --check` |
 | Clippy gate | `-D warnings` (hard fail) |
 | reviewdog | Second clippy JSON pipe for PR comments |
-| Snyk | OSS (+ SBOM attempt) and SAST; skip cleanly if no `SNYK_TOKEN` |
+| Snyk | OSS (+ CycloneDX SBOM attempt) and SAST; skip cleanly if no `SNYK_TOKEN` |
 
 Actions are **SHA-pinned**. Checkout uses `persist-credentials: false`.
-
-## Azure Pipelines
-
-Jobs: **Linux** (fmt+build+test+clippy), **macOS** (build+test), **Windows** (pwsh build+test). Uses preinstalled Rust on hosted images.
 
 ## Codecov (`codecov.yml`)
 
 Project status target auto with 1% threshold; patch informational.
 
-## Qodana
-
-`qodana.yaml` — `qodana-rust`, recommended profile, license checks. Workflow: `qodana_code_quality.yml`.
-
 ## Dependabot
 
 `.github/dependabot.yml` for Action bumps.
+
+## Removed from this repo
+
+- **Azure Pipelines** (`azure-pipelines.yml` deleted)
+- **Qodana** Cloud scan / `qodana.yaml` / `qodana_code_quality.yml` (membership expired)
 
 ## Local bar
 
@@ -47,6 +45,6 @@ cargo llvm-cov --lib --no-default-features --locked --lcov --output-path lcov.in
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `37c5a21` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `a531c7c` (main)*

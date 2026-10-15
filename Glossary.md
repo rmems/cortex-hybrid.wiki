@@ -6,25 +6,31 @@
 
 | Term | Definition |
 |------|------------|
-| **Tensor** | Row-major `Vec<f32>` + shape + strides |
-| **TransformerLM** | Decoder-only stacked blocks + LM head |
-| **OlmoeRouter** | Family-aware MoE router API (not OLMoE-only despite name) |
-| **RoutingMode** | StubUniform / DenseSim / SpikingSim |
-| **EMBEDDING_DIM** | Internal router embedding width **2048** |
-| **synapse_source** | `real` \| `routing-f32` \| `synthetic-fallback` |
+| **Tensor** | Contiguous row-major `Vec<f32>` + shape; strides recomputed, not stored |
+| **AnnStage** / **AnnTopology** / **AnnExecutor** | Backend-neutral ANN stage graph and execution contracts |
+| **ReferenceExecutor** | Dense CPU `f32` `AnnExecutor` with bit-parity to `TransformerLM::try_forward` |
+| **TransformerLM** | Decoder-only stacked blocks + LM head (reference backend) |
+| **MoeRouter** | Dense MoE router API (GGUF bridge + top-k) |
+| **RoutingMode** | `StubUniform` / `DenseSim` (default); wire form snake_case |
+| **SpikingMoeRouter** | MoE + external `SnnBackend` (replaces removed `SpikingSim`) |
+| **SnnBackend** / **SnnEncoder** / **SnnDecoder** | ANN↔SNN interchange traits |
+| **EMBEDDING_DIM** | Projector embedding width **2048** for `MoeRouter::forward` |
+| **ExtractTokenOptions** | Optional resample / L2 when extracting token rows |
 | **GGUF** | Binary weight format (v3) |
-| **engram-parser** | Future canonical GGUF parser crate |
+| **engram-parser** | Canonical checkpoint parser crate (consume via #47 → 0.3.x) |
 | **HybridError** | Alias of `CortexError` for ported call sites |
-| **SAAQ** | Spiking Adaptive Activity campaign consumers of router metadata |
+| **ModelFamily** | **Removed** (#62); architecture is opaque GGUF string |
+| **SAAQ** | Downstream campaign; synapse-source policy no longer in this crate (#65) |
 
 ## See Also
 
 - [Home](Home)
+- [Stage](Stage)
 - [MoE Router](MoE-Router)
-- [Parser Boundary](Parser-Boundary)
+- [SNN](SNN)
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `37c5a21` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `a531c7c` (main)*
