@@ -14,7 +14,7 @@
 | **myelin-accelerator** | Specialized hybrid GPU kernels (not this crate) |
 | **corinth-canal** (rmems) | Reference only — one-way copy; no dependency; SAAQ / synapse-source policy lives downstream here / `grok-ozempic` |
 
-Tracking: issues #5 (boundary doc), #8 (GGUF), #9 / #32 (Safetensors provider), #47 (consume engram-parser 0.3.x), #58 (Candle/Burn adapters).
+Tracking: issues #5 (boundary doc), #8 (GGUF), #9 / #32 (Safetensors provider), #47 (consume engram-parser 0.3.x), #58 (Burn adapter still open; Candle shipped as feature `candle` in #118 / RM-1828).
 
 ## Related
 
@@ -26,4 +26,4 @@ Tracking: issues #5 (boundary doc), #8 (GGUF), #9 / #32 (Safetensors provider), 
 
 *Last updated: October 14, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `4963c98` (main)*
+*Package tip reference: `0091748` (main)*

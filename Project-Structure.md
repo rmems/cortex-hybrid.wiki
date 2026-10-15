@@ -12,6 +12,9 @@ cortex-tensor/
 │   ├── types.rs               # EMBEDDING_DIM, ExtractTokenOptions, RoutingMode
 │   ├── reference_json.rs      # bounded from_slice_with_limit for untrusted fixtures
 │   ├── stage.rs               # AnnStage / AnnExecutor / ReferenceExecutor
+│   ├── adapter/               # feature = "candle" — CandleExecutor
+│   │   ├── mod.rs
+│   │   └── candle.rs
 │   ├── snn/
 │   │   ├── mod.rs             # SnnBackend, SpikingMoeRouter, RateEncoder, …
 │   │   ├── neuromod_adapter.rs  # feature = "neuromod"
@@ -40,6 +43,7 @@ cortex-tensor/
 │   ├── reference_goldens.rs
 │   ├── reference_serde.rs
 │   ├── stage_execution.rs
+│   ├── candle_executor.rs     # feature = "candle"
 │   ├── fixtures/
 │   └── support/
 ├── .github/workflows/
@@ -55,9 +59,10 @@ cortex-tensor/
 
 | Feature | Default | Effect |
 |---------|---------|--------|
-| *(none)* | yes | Core crate |
+| *(none)* | yes | Core crate (no Candle, Burn, `tch`, or `ort`) |
 | `neuromod` | off | `snn::NeuromodNetwork` over `neuromod` 0.7 |
 | `axon-encoder` | off | `snn::AxonEncoder` over `axon-encoder` 0.5 |
+| `candle` | off | `adapter::CandleExecutor` over `candle-core` / `candle-nn` 0.11 (CPU only) |
 
 ## Crate metadata
 
@@ -71,6 +76,8 @@ cortex-tensor/
 
 Standalone workspace (`[workspace]` empty) so it detaches from parent workspaces.
 
+Allowed core dependencies: `serde`, `serde_json`, `thiserror`, `rand`, `memmap2`, `half`. Unused `rayon` was removed (RM-2099); re-add only with a deterministic parallel kernel.
+
 ### Published package contents
 
 `Cargo.toml` `exclude` drops agent, CI, and dev-only paths from the crates.io package: `/.agents/`, `/.coderabbit.yaml`, `/.github/`, `/.gitignore`, `/AGENTS.md`, `/codecov.yml`, and `/rust-toolchain.toml`. Sources, tests, licenses, README, and CHANGELOG still ship. `rust-toolchain.toml` stays in the git repo so local and CI builds use the pin; dependents see the MSRV through `rust-version`.
@@ -79,4 +86,4 @@ Standalone workspace (`[workspace]` empty) so it detaches from parent workspaces
 
 *Last updated: October 15, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `4963c98` (main)*
+*Package tip reference: `0091748` (main)*

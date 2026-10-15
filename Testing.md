@@ -34,6 +34,7 @@ Embedded SpikingSim membrane tests are gone; see `snn/tests.rs`.
 | `reference_goldens.rs` | Frozen reference-backend golden vectors (#73) |
 | `reference_serde.rs` | Versioned reference JSON (`schema_version: 1`) |
 | `stage_execution.rs` | `AnnTopology` / `ReferenceExecutor` parity |
+| `candle_executor.rs` | Optional `candle` feature — `CandleExecutor` binds and stages |
 | `public_api_compat.rs` | Public API smoke |
 | `fixtures/REFERENCE_GOLDENS.md` | Golden documentation |
 
@@ -51,4 +52,4 @@ Embedded SpikingSim membrane tests are gone; see `snn/tests.rs`.
 
 *Last updated: October 14, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `4963c98` (main)*
+*Package tip reference: `0091748` (main)*

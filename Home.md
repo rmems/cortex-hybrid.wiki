@@ -16,6 +16,7 @@
 - **No mandatory ML frameworks** — no Candle, Burn, `tch`, or `ort` in default features
 - **No GPU kernels here** — specialized hybrid GPU work belongs in `myelin-accelerator`
 - **Optional SNN adapters** — `neuromod` and `axon-encoder` features behind `snn` contracts
+- **Optional Candle executor** — `candle` feature → `adapter::CandleExecutor` (CPU f32; #118). Burn still tracked on issue 58
 
 ## Start Here
 
@@ -24,7 +25,7 @@
 | [Getting Started](Getting-Started) | Install, matmul, transformer, router, stage |
 | [Project Structure](Project-Structure) | Layout and modules |
 | [Architecture](Architecture) | Layers, ownership, stage flow |
-| [Stage](Stage) | `AnnStage` / `AnnExecutor` / `ReferenceExecutor` |
+| [Stage](Stage) | `AnnStage` / `AnnExecutor` / `ReferenceExecutor` / `CandleExecutor` |
 | [Tensor](Tensor) | `Tensor` type and element ops |
 | [Tensor Ops](Tensor-Ops) | matmul, norms, mask, embedding, finite policy |
 | [Transformer](Transformer) | Attention, block, `TransformerLM` |
@@ -57,4 +58,4 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 *Last updated: October 15, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `4963c98` (main)*
+*Package tip reference: `0091748` (main)*

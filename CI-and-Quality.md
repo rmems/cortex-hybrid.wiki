@@ -11,7 +11,7 @@ Triggers: push/PR to `main`. Toolchain: Rust **1.99.0** (CI installs exactly thi
 | Step | Notes |
 |------|-------|
 | Build | `cargo build --verbose --all-features` |
-| Test | `--all-features` and default-features runs |
+| Test | `--all-features` (includes `candle`, `neuromod`, `axon-encoder`) and default-features runs |
 | Coverage | `cargo-llvm-cov` → `lcov.info` → Codecov if `CODECOV_TOKEN` |
 | fmt | `cargo fmt --all -- --check` |
 | Clippy gate | `-D warnings` (hard fail) |
@@ -47,4 +47,4 @@ cargo llvm-cov --lib --no-default-features --locked --lcov --output-path lcov.in
 
 *Last updated: October 15, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `4963c98` (main)*
+*Package tip reference: `0091748` (main)*

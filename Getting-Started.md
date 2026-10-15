@@ -11,11 +11,22 @@
 cortex-tensor = { git = "https://github.com/rmems/cortex-tensor", branch = "main" }
 ```
 
-Optional SNN adapters:
+Optional features:
 
 ```toml
+# SNN adapters
 cortex-tensor = { git = "https://github.com/rmems/cortex-tensor", branch = "main", features = ["neuromod"] }
 # or: features = ["axon-encoder"]
+
+# Candle CPU AnnExecutor (RM-1828 / #118) — no CUDA/MKL/Metal
+cortex-tensor = { git = "https://github.com/rmems/cortex-tensor", branch = "main", features = ["candle"] }
+```
+
+```rust
+#[cfg(feature = "candle")]
+use cortex_tensor::adapter::CandleExecutor;
+
+let exec = CandleExecutor::new(); // backend "candle", CPU f32
 ```
 
 MSRV: Rust **1.99.0** (same pin as `rust-toolchain.toml`, CI, and `.agents/setup`).
@@ -104,4 +115,4 @@ cargo fmt --all -- --check
 
 *Last updated: October 15, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `4963c98` (main)*
+*Package tip reference: `0091748` (main)*
