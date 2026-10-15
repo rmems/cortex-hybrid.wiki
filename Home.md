@@ -1,11 +1,9 @@
 # cortex-tensor
 
+![Banner](images/banner.jpg)
+
+
 [![DeepWiki](https://deepwiki.com/badge.svg)](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/cortex-tensor?branch=main)
-
-![Wiki hero](assets/hero-16x9.jpg)
-
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
 **Backend-neutral ANN stage layer and deterministic `Vec<f32>` reference backend for hybrid ANN/SNN systems.**
 
 **Version:** 0.1.0 | **Edition:** 2024 | **MSRV:** 1.98.1 | **License:** MIT OR Apache-2.0
