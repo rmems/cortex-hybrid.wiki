@@ -4,7 +4,7 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Wiki map for **rmems/cortex-tensor**, grounded in package `main` @ `a531c7c`.
+Wiki map for **rmems/cortex-tensor**, grounded in package `main` @ `4963c98`.
 
 Devin org wiki (if available):  
 https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/cortex-tensor?branch=main
@@ -36,4 +36,4 @@ https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/cortex-tensor?bra
 
 *Last updated: October 14, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `a531c7c` (main)*
+*Package tip reference: `4963c98` (main)*

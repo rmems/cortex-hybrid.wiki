@@ -6,7 +6,7 @@
 
 ## GitHub Actions — `rust.yml`
 
-Triggers: push/PR to `main`. Toolchain: Rust **1.98.1**.
+Triggers: push/PR to `main`. Toolchain: Rust **1.99.0** (CI installs exactly this pin with rustfmt and clippy).
 
 | Step | Notes |
 |------|-------|
@@ -45,6 +45,6 @@ cargo llvm-cov --lib --no-default-features --locked --lcov --output-path lcov.in
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 15, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `a531c7c` (main)*
+*Package tip reference: `4963c98` (main)*

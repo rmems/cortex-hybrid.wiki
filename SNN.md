@@ -42,4 +42,4 @@ cortex-tensor = { git = "https://github.com/rmems/cortex-tensor", branch = "main
 
 *Last updated: October 14, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `a531c7c` (main)*
+*Package tip reference: `4963c98` (main)*

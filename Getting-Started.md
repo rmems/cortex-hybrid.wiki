@@ -18,7 +18,7 @@ cortex-tensor = { git = "https://github.com/rmems/cortex-tensor", branch = "main
 # or: features = ["axon-encoder"]
 ```
 
-MSRV: Rust **1.98.1**.
+MSRV: Rust **1.99.0** (same pin as `rust-toolchain.toml`, CI, and `.agents/setup`).
 
 ## Tensor matmul
 
@@ -102,6 +102,6 @@ cargo fmt --all -- --check
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 15, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `a531c7c` (main)*
+*Package tip reference: `4963c98` (main)*

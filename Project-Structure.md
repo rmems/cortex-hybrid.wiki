@@ -45,7 +45,7 @@ cortex-tensor/
 ├── .github/workflows/
 │   └── rust.yml
 ├── codecov.yml
-├── rust-toolchain.toml        # 1.98.1
+├── rust-toolchain.toml        # 1.99.0
 ├── Cargo.toml
 ├── AGENTS.md
 └── README.md
@@ -66,13 +66,17 @@ cortex-tensor/
 | package | `cortex-tensor` |
 | lib name | `cortex_tensor` |
 | edition | `2024` |
-| rust-version | `1.98.1` |
+| rust-version | `1.99.0` (equal to `rust-toolchain.toml` channel) |
 | release profile | `opt-level=3`, fat LTO |
 
 Standalone workspace (`[workspace]` empty) so it detaches from parent workspaces.
 
+### Published package contents
+
+`Cargo.toml` `exclude` drops agent, CI, and dev-only paths from the crates.io package: `/.agents/`, `/.coderabbit.yaml`, `/.github/`, `/.gitignore`, `/AGENTS.md`, `/codecov.yml`, and `/rust-toolchain.toml`. Sources, tests, licenses, README, and CHANGELOG still ship. `rust-toolchain.toml` stays in the git repo so local and CI builds use the pin; dependents see the MSRV through `rust-version`.
+
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 15, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `a531c7c` (main)*
+*Package tip reference: `4963c98` (main)*

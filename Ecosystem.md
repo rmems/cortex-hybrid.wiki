@@ -26,4 +26,4 @@ Tracking: issues #5 (boundary doc), #8 (GGUF), #9 / #32 (Safetensors provider), 
 
 *Last updated: October 14, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `a531c7c` (main)*
+*Package tip reference: `4963c98` (main)*
