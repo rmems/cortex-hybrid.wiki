@@ -10,16 +10,17 @@
 | **AnnStage** / **AnnTopology** / **AnnExecutor** | Backend-neutral ANN stage graph and execution contracts |
 | **ReferenceExecutor** | Dense CPU `f32` `AnnExecutor` with bit-parity to `TransformerLM::try_forward` |
 | **TransformerLM** | Decoder-only stacked blocks + LM head (reference backend) |
-| **MoeRouter** | Dense MoE router API (GGUF bridge + top-k) |
+| **MoeRouter** | Dense MoE router; binds GGUF/Safetensors via engram-parser + top-k |
+| **MappedCheckpoint** | Temporary binding shim over `engram_parser::Checkpoint` (`src/moe/checkpoint.rs`) |
 | **RoutingMode** | `StubUniform` / `DenseSim` (default); wire form snake_case |
 | **SpikingMoeRouter** | MoE + external `SnnBackend` (replaces removed `SpikingSim`) |
 | **SnnBackend** / **SnnEncoder** / **SnnDecoder** | ANN↔SNN interchange traits |
 | **EMBEDDING_DIM** | Projector embedding width **2048** for `MoeRouter::forward` |
 | **ExtractTokenOptions** | Optional resample / L2 when extracting token rows |
-| **GGUF** | Binary weight format (v3) |
-| **engram-parser** | Canonical checkpoint parser crate (consume via #47 → 0.3.x) |
+| **GGUF** | Binary weight format (v3); parsed by engram-parser, not this crate |
+| **engram-parser** | Published checkpoint parser crate **0.3.0** (consume #47 / #119 done) |
 | **HybridError** | Alias of `CortexError` for ported call sites |
-| **ModelFamily** | **Removed** (#62); architecture is opaque GGUF string |
+| **ModelFamily** | **Removed** (#62); architecture is opaque checkpoint string |
 | **SAAQ** | Downstream campaign; synapse-source policy no longer in this crate (#65) |
 
 ## See Also
@@ -31,6 +32,6 @@
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 16, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `4963c98` (main)*
+*Package tip reference: `b4e9a65` (main)*

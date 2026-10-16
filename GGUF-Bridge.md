@@ -1,46 +1,54 @@
-# GGUF Bridge
+# GGUF Bridge (checkpoint binding)
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Consumer-side checkpoint access in `src/moe/checkpoint.rs`, constants in `gguf.rs`, dequant in `dequant.rs`. Transitional until [#47](https://github.com/rmems/cortex-tensor/issues/47) consumes published `engram-parser` **0.3.x**.
+Reference-backend binding over published **engram-parser 0.3.0** in [`src/moe/checkpoint.rs`](https://github.com/rmems/cortex-tensor/blob/b4e9a65/src/moe/checkpoint.rs). Format parsing, inventory, raw payloads, and packed dequantization are **not** owned here — they live in engram-parser (`features = ["safetensors"]`; `mmap` off). Landed in PR [#119](https://github.com/rmems/cortex-tensor/pull/119) / RM-1265 / issue [#47](https://github.com/rmems/cortex-tensor/issues/47).
 
-## Supported tensor types
+## Open path
 
-| GGML type | ID | Use |
-|-----------|-----|-----|
-| F32 | 0 | Routing tensors (required rank-2 F32) |
-| F16 | 1 | Embeddings / weights |
-| Q8_0 | 8 | Embedding dequant |
-| Q5_K | 13 | Embedding dequant |
-| IQ3_S | 21 | Detected; **rejected for token embeddings** with clear error |
+```text
+path (.gguf | .safetensors | …)
+        │
+        ▼
+engram_parser::open_checkpoint   ← chooses backend; malformed → ParserError
+        │
+        ▼
+open_mapped_checkpoint → MappedCheckpoint   (temporary shim)
+        │
+        ▼
+bind_router_weights → BoundGate + token-embedding payload
+        │
+        ▼
+drop rest of checkpoint (no long-lived full-file mapping)
+```
 
-## Wire / constants
+## Token-row dtypes (bound here; dequantized by engram-parser)
 
-- Magic `GGUF`, version **3**
-- Value-type IDs for KV metadata parsing (u8…f64, string, array)
+| Kind | Role |
+|------|------|
+| F32 | Gate (rank-2 required) and embeddings |
+| F16 | Embeddings |
+| Q8_0 | Token-row dequant via `dequantize_q8_0` |
+| Q5_K | Token-row dequant via `dequantize_q5_k` |
+| Q6_K | Token-row dequant via `dequantize_q6_k` |
+| IQ3_S / IQ3_XXS | **Explicit errors** — engram-parser 0.3.0 does not decode those wire types |
 
-## Mapped access
+Shapes are outermost-first (`[vocab, hidden]` for token rows). Gate weights are row-major on those shapes.
 
-`MappedGgufCheckpoint` (mmap via `memmap2`):
+## What is gone
 
-- Tensor directory + metadata
-- `f32_tensor` / embedding extraction with dequant for supported quants
-- Adapter resolution reads opaque `{architecture}.*` keys (no `ModelFamily`)
+| Former in-tree piece | Status |
+|----------------------|--------|
+| `MappedGgufCheckpoint` + `memmap2` | Removed |
+| `src/moe/gguf.rs` constants / header walk | Removed |
+| `src/moe/dequant.rs` / `half` | Removed |
+| In-tree parser fallback | None — engram-parser errors only |
 
-## Dequant (`dequant.rs`)
+## Adapter notes
 
-| Helper | Notes |
-|--------|-------|
-| `dequantize_row_q8_0` | 34-byte blocks, width % 32 == 0 |
-| `dequantize_row_q5_k` | 176-byte blocks, width % 256 == 0 |
-| `f16_to_f32` | via `half` crate |
-| `tensor_row_size` | Q8_0 / Q5_K only |
-
-## Routing orientation
-
-Gate matmul supports both `[hidden, experts]` and `[experts, hidden]` F32 layouts (`routing_weight_index`). One dim must equal `hidden_size`.
+`resolve_adapter` reads opaque `{architecture}.*` metadata keys (numeric metadata may be integer or numeric string). Token lookup accepts `token_embd.weight` and `embed_tokens.weight`. A stored `expert_count` of 0 is rejected. Missing `general.file_type` reports quantization `unknown`.
 
 ## Related
 
@@ -49,6 +57,6 @@ Gate matmul supports both `[hidden, experts]` and `[experts, hidden]` F32 layout
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 16, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `4963c98` (main)*
+*Package tip reference: `b4e9a65` (main)*

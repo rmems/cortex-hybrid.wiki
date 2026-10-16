@@ -4,40 +4,48 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Coordination issues **#8** (GGUF / engram-parser), **#9 / #32** (Safetensors provider), **#47** (consume published engram-parser **0.3.x** and retire in-tree GGUF).
+Coordination issues **#8** (GGUF / engram-parser), **#9 / #32** (Safetensors provider), **#47** / Linear **RM-1265** (consume published engram-parser **0.3.0** and retire in-tree GGUF). **#47 is closed** by PR [#119](https://github.com/rmems/cortex-tensor/pull/119) (`b4e9a65`).
 
-## Layer ownership
+## Layer ownership (code @ `b4e9a65`)
 
 | Layer | Canonical owner | In this crate today |
 |-------|-----------------|---------------------|
-| GGUF magic + v3 header, KV, tensor directory | **engram-parser** | `moe/checkpoint.rs` (`parse_checkpoint_layout`) — transitional |
-| GGML / GGUF value type constants | **engram-parser** | `moe/gguf.rs` — transitional |
-| Per-expert **raw** weight extraction | **engram-parser** | not implemented here |
-| mmap'd tensor access for router | **cortex-tensor** | `probe_and_map_checkpoint` |
-| Dequant to f32 | **cortex-tensor** | `moe/dequant.rs` |
-| Routing math + adapter resolution | **cortex-tensor** | `routing.rs`, `adapter.rs` (opaque architecture string; no `ModelFamily`) |
+| GGUF magic + v3 header, KV, tensor directory | **engram-parser** 0.3.0 | none — removed `src/moe/gguf.rs` |
+| Safetensors manifests / payloads | **engram-parser** (`features = ["safetensors"]`) | none — shared `open_checkpoint` |
+| Packed Q8_0 / Q5_K / Q6_K dequant | **engram-parser** | called from `moe/checkpoint.rs` (no in-tree dequant) |
+| mmap policy | **engram-parser** (`mmap` feature) | **not enabled** here (RM-1265) |
+| Format-independent open | **engram-parser** `open_checkpoint` | `open_mapped_checkpoint` wraps it |
+| Router weight binding | **cortex-tensor** | `MappedCheckpoint` shim in `moe/checkpoint.rs` |
+| Routing math + adapter resolution | **cortex-tensor** | `routing.rs`, `adapter.rs` (opaque architecture string) |
 
-## Freeze policy
+## Consume (done)
 
-Until [#47](https://github.com/rmems/cortex-tensor/issues/47) can consume published engram-parser **0.3.x** checkpoint/tensor APIs:
+Validated dependency ([`Cargo.toml`](https://github.com/rmems/cortex-tensor/blob/b4e9a65/Cargo.toml)):
 
-- **No** new parser paths, dtypes, or GGUF format enhancements in `checkpoint.rs`, `gguf.rs`, or widening dequant dtype set
-- Known gaps (BF16, Q6_K, IQ3_*, …) park on engram-parser
-- **Do not add Q6_K / IQ3_* dequant in this crate**
+```toml
+engram-parser = { version = "0.3.0", default-features = false, features = ["safetensors"] }
+```
 
-The older plan to wrap `parse_checkpoint_layout` around engram-parser **0.2.0** is superseded. Closed [engram-parser#7](https://github.com/rmems/engram-parser/issues/7) was the extraction tracker; engram-parser#45 is closed and is not the consume gate.
+- GGUF and Safetensors share one open path through `engram_parser::open_checkpoint`.
+- Malformed or unsupported files return the engram-parser error; there is **no** in-tree parser fallback ([`src/moe/checkpoint.rs`](https://github.com/rmems/cortex-tensor/blob/b4e9a65/src/moe/checkpoint.rs)).
+- `MappedCheckpoint` is a **temporary** binding shim. Remove it when callers take `engram_parser::Checkpoint` directly.
+- Topology / `TensorRole` discovery remains on the engram-parser **v0.4** track and is **not** used by this binding.
 
-## Safetensors (#9 / #32)
+## Removed from this crate (RM-1265 / #119)
 
-Provider is **`engram-parser`** behind the off-by-default `safetensors` cargo feature. Boundary unchanged: cortex-tensor does **not** own that parse surface. **No** dedicated `safetensors-parser` crate. **No** implementation or dependency in cortex-tensor yet.
+- `src/moe/gguf.rs`, `src/moe/dequant.rs`
+- In-tree GGUF header/KV/tensor-directory parsing and copy-on-write mmap
+- Dependencies `memmap2` and `half`
+- `src/moe/` has **no** `unsafe` (F32 payloads copied with `f32::from_le_bytes`)
 
 ## Related
 
 - [Architecture](Architecture)
+- [GGUF Bridge](GGUF-Bridge)
 - [Ecosystem](Ecosystem)
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 16, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `4963c98` (main)*
+*Package tip reference: `b4e9a65` (main)*

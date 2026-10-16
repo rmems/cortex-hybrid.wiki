@@ -34,6 +34,24 @@ flowchart TD
   SnnDecoder["SnnDecoder"] --> SpikingMoeRouter
 ```
 
+## Checkpoint load / routing flow (#119)
+
+```mermaid
+flowchart LR
+  Path["checkpoint path"] --> Open["engram_parser::open_checkpoint"]
+  Open --> Map["MappedCheckpoint shim"]
+  Map --> Bind["bind_router_weights"]
+  Bind --> Gate["BoundGate F32"]
+  Bind --> Tok["token embedding payload"]
+  Gate --> DenseSim["DenseSim gate scores"]
+  Tok --> Extract["extract_token_embedding"]
+  DenseSim --> TopK["softmax + top-k"]
+  Extract --> Forward["MoeRouter::forward"]
+  TopK --> Forward
+```
+
+Parsing, layout, and mmap policy stay in **engram-parser 0.3.0**. This crate only binds outermost-first tensors into reference-backend routing.
+
 ## Owns
 
 | Area | Detail |
@@ -44,28 +62,30 @@ flowchart TD
 | Tensor math | Contiguous row-major f32, fallible `try_*` ops, finite-value policy |
 | Transformer | Attention, residual block, decoder LM |
 | Dense MoE routing | Gate scores, softmax, deterministic top-k, L2, resample |
-| Dequant to f32 | Q8_0, Q5_K, F16 (supported set) |
-| Consumer GGUF bridge | mmap access + embedding extraction (transitional until #47) |
+| Checkpoint binding | `MappedCheckpoint` shim over engram-parser inventory (`src/moe/checkpoint.rs`) |
 | SNN interchange | `SnnBackend` / `SnnEncoder` / `SnnDecoder` + optional crate adapters |
 
 ## Does not own
 
 | Area | Owner / note |
 |------|----------------|
-| Canonical GGUF v3 parse + expert raw extract | [`engram-parser`](https://github.com/rmems/engram-parser) (#8, consume #47 → 0.3.x) |
-| Safetensors manifests / MoE discovery | [`engram-parser`](https://github.com/rmems/engram-parser) feature `safetensors` (#9, #32) |
-| CUDA / GPU execution | Never — `myelin-accelerator` for specialized hybrid kernels; Candle CUDA/MKL/Metal features stay disabled |
+| GGUF v3 parse + Safetensors manifests | [`engram-parser`](https://github.com/rmems/engram-parser) **0.3.0** (`safetensors` feature; consume #47 / #119) |
+| Packed Q8_0 / Q5_K / Q6_K dequant | engram-parser (this crate calls those decoders for token rows) |
+| mmap policy | engram-parser `mmap` feature — **not enabled** here |
+| Topology / TensorRole discovery | engram-parser **v0.4** track — not required for this binding |
+| CUDA / GPU execution | Never — `myelin-accelerator` for specialized hybrid kernels; Candle CUDA/MKL/Metal stay disabled |
 | Autograd | Non-goal |
 | Tokenization | Pair with external tokenizer |
 | Neuron dynamics | [`neuromod`](https://github.com/rmems/neuromod) (optional adapter) |
 | ANN↔SNN placement / orchestration | [`hybrid-fusion`](https://github.com/rmems/hybrid-fusion) (issue 35: not merged here) |
 | SAAQ / GPU synapse-source policy | Downstream (`corinth-canal` / `grok-ozempic`); removed from this crate (#65) |
-| ModelFamily enum | Removed (#62); architecture is an opaque GGUF string |
+| ModelFamily enum | Removed (#62); architecture is an opaque checkpoint string |
 | Parallel CPU kernels via `rayon` | Removed unused dep (RM-2099 / `0091748`); kernels are sequential |
+| In-tree GGUF / `memmap2` / `half` | Removed (#119 / RM-1265) |
 
 ## Forbidden as **core** deps
 
-GPU backends (`cust`), frameworks as **default/core** deps (`candle`, `tch`, `ort`), domain orchestration crates, and any **dependency on** `rmems/corinth-canal`. Extraction is a **one-way copy**. Candle is allowed only behind the optional `candle` feature (`candle-core` / `candle-nn` 0.11 with `default-features = false`).
+GPU backends (`cust`), frameworks as **default/core** deps (`candle`, `tch`, `ort`), domain orchestration crates, and any **dependency on** `rmems/corinth-canal`. Extraction is a **one-way copy**. Candle is allowed only behind the optional `candle` feature (`candle-core` / `candle-nn` 0.11 with `default-features = false`). When this package is the Cargo root, `[patch.crates-io]` points `zip` at `compat/zip` (zip 9.0.3 facade) because crates.io yanked zip 8.6.0 that candle-core 0.11 still requires.
 
 ## Provenance
 
@@ -80,6 +100,6 @@ Surgically extracted from a larger hybrid codebase (`corinth-canal` / historical
 
 ---
 
-*Last updated: October 15, 2026*
+*Last updated: October 16, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `0091748` (main)*
+*Package tip reference: `b4e9a65` (main)*

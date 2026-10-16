@@ -22,7 +22,7 @@ In-module tests for shape, transpose, softmax, GELU, tiny LM `try_forward`, hidd
 | DenseSim | synthetic/real gate via temp GGUF fixture |
 | Top-k ties / NaN | deterministic order; `NanRoutingScore` |
 | Token extract | native `hidden_size`; `ExtractTokenOptions` |
-| Q5_K dequant smoke | full block loop |
+| Q5_K / Q6_K dequant smoke | via engram-parser decoders (fixtures in `moe/tests`) |
 | Optional real checkpoint | `GGUF_CHECKPOINT_PATH` env → `probe_model` |
 
 Embedded SpikingSim membrane tests are gone; see `snn/tests.rs`.
@@ -40,7 +40,7 @@ Embedded SpikingSim membrane tests are gone; see `snn/tests.rs`.
 
 ## Fixtures
 
-`moe/test_fixtures.rs` builds temporary GGUF-like blobs for CI without large models. Reference JSON fixtures live under `tests/fixtures/`.
+`moe/test_fixtures.rs` builds temporary GGUF-like blobs for CI without large models. Malformed-checkpoint tests assert engram-parser errors (no in-tree parser fallback; #119). Reference JSON fixtures live under `tests/fixtures/`.
 
 ## Guidance
 
@@ -50,6 +50,6 @@ Embedded SpikingSim membrane tests are gone; see `snn/tests.rs`.
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 16, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `0091748` (main)*
+*Package tip reference: `b4e9a65` (main)*

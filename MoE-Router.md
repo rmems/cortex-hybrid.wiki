@@ -4,7 +4,7 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Public API in `src/moe/mod.rs`. GGUF-backed dense MoE router for top-k expert selection. Spiking routing is **not** a `RoutingMode` — use [`snn::SpikingMoeRouter`](SNN).
+Public API in `src/moe/mod.rs`. Dense MoE router for top-k expert selection. Checkpoints (GGUF or Safetensors) open through published **engram-parser 0.3.0** — this crate binds normalized tensors into the reference backend and does not own container parsing ([#119](https://github.com/rmems/cortex-tensor/pull/119) / RM-1265). Spiking routing is **not** a `RoutingMode` — use [`snn::SpikingMoeRouter`](SNN).
 
 ## Types
 
@@ -40,12 +40,14 @@ Optional resample / L2 after dequant. Default keeps checkpoint-native `hidden_si
 | Method | Notes |
 |--------|-------|
 | `load(path, num_experts, top_k)` | Mode = `StubUniform` |
-| `load_with_mode(path, n, k, mode)` | Common entry |
+| `load_with_mode(path, n, k, mode)` | Common entry; non-empty path → `open_mapped_checkpoint` → engram-parser |
 | Empty `path` | Stub router (`loaded=false`, quant `"stub"`) |
-| `num_experts == 0` | Use checkpoint expert count |
+| `num_experts == 0` | Use checkpoint expert count (rejects stored count `0`) |
 | `top_k == 0` | Use `expert_used_count` clamped |
 
 `load_with_family_and_mode` was removed (#62).
+
+A loaded router decodes the F32 gate once, keeps the token-embedding payload, and releases the rest of the checkpoint. `MappedCheckpoint` is a temporary shim around `engram_parser::Checkpoint` ([`checkpoint.rs`](https://github.com/rmems/cortex-tensor/blob/b4e9a65/src/moe/checkpoint.rs)).
 
 ## Forward path
 
@@ -81,6 +83,6 @@ No `family()`, `reset_state()`, or synapse-source accessors.
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 16, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `4963c98` (main)*
+*Package tip reference: `b4e9a65` (main)*

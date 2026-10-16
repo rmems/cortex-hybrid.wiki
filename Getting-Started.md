@@ -31,6 +31,8 @@ let exec = CandleExecutor::new(); // backend "candle", CPU f32
 
 MSRV: Rust **1.99.0** (same pin as `rust-toolchain.toml`, CI, and `.agents/setup`).
 
+Checkpoint loading pulls published **engram-parser 0.3.0** (`safetensors` feature; `mmap` off) automatically as a dependency of this crate (#119).
+
 ## Tensor matmul
 
 Prefer fallible `try_*` APIs in new code; panic-style wrappers remain for pre-1.0 compatibility.
@@ -65,9 +67,9 @@ use cortex_tensor::types::EMBEDDING_DIM;
 let mut router = MoeRouter::load_with_mode("", 8, 2, RoutingMode::StubUniform)?;
 let out = router.forward(&vec![0.1; EMBEDDING_DIM])?;
 
-// Real GGUF
+// Real GGUF or Safetensors — opened via engram-parser 0.3.0
 let mut router = MoeRouter::load_with_mode(
-    "path/to/model.gguf",
+    "path/to/model.gguf", // or .safetensors
     0,  // 0 → use checkpoint expert_count
     0,  // 0 → use expert_used_count
     RoutingMode::DenseSim,
@@ -80,7 +82,7 @@ let emb = router.extract_token_embedding_with_options(
 let out = router.forward(&emb)?;
 ```
 
-`forward` expects length **`EMBEDDING_DIM` (2048)**.
+`forward` expects length **`EMBEDDING_DIM` (2048)**. Token rows support F32/F16/Q8_0/Q5_K/Q6_K (dequantized by engram-parser). IQ3_S / IQ3_XXS return explicit errors.
 
 ## Spiking MoE (optional `neuromod`)
 
@@ -113,6 +115,6 @@ cargo fmt --all -- --check
 
 ---
 
-*Last updated: October 15, 2026*
+*Last updated: October 16, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `0091748` (main)*
+*Package tip reference: `b4e9a65` (main)*

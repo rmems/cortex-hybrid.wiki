@@ -30,14 +30,14 @@ cortex-tensor/
 │   │   ├── model.rs           # TransformerConfig, TransformerLM
 │   │   └── mod.rs
 │   └── moe/
-│       ├── mod.rs             # MoeRouter public API
+│       ├── mod.rs             # MoeRouter public API (engram-parser binding)
 │       ├── adapter.rs         # opaque architecture metadata + tensor selection
-│       ├── checkpoint.rs      # GGUF mmap bridge (transitional)
-│       ├── dequant.rs         # Q8_0 / Q5_K / f16
-│       ├── gguf.rs            # magic + GGML constants
+│       ├── checkpoint.rs      # MappedCheckpoint shim over engram-parser 0.3.0
 │       ├── routing.rs         # softmax, top-k, resample
 │       ├── tests.rs
 │       └── test_fixtures.rs
+├── compat/
+│   └── zip/                   # zip 9.0.3 facade for candle-core 0.11 (yanked 8.6.0)
 ├── tests/
 │   ├── public_api_compat.rs
 │   ├── reference_goldens.rs
@@ -55,11 +55,13 @@ cortex-tensor/
 └── README.md
 ```
 
+`src/moe/gguf.rs` and `src/moe/dequant.rs` were **removed** in #119 / RM-1265.
+
 ## Features
 
 | Feature | Default | Effect |
 |---------|---------|--------|
-| *(none)* | yes | Core crate (no Candle, Burn, `tch`, or `ort`) |
+| *(none)* | yes | Core crate + engram-parser 0.3.0 (`safetensors`; no `mmap`) |
 | `neuromod` | off | `snn::NeuromodNetwork` over `neuromod` 0.7 |
 | `axon-encoder` | off | `snn::AxonEncoder` over `axon-encoder` 0.5 |
 | `candle` | off | `adapter::CandleExecutor` over `candle-core` / `candle-nn` 0.11 (CPU only) |
@@ -76,14 +78,18 @@ cortex-tensor/
 
 Standalone workspace (`[workspace]` empty) so it detaches from parent workspaces.
 
-Allowed core dependencies: `serde`, `serde_json`, `thiserror`, `rand`, `memmap2`, `half`. Unused `rayon` was removed (RM-2099); re-add only with a deterministic parallel kernel.
+Allowed core dependencies: `serde`, `serde_json`, `thiserror`, `rand`, and **`engram-parser` 0.3.0** with `features = ["safetensors"]` (`default-features = false`; `mmap` intentionally off). Unused `rayon` was removed earlier (RM-2099). `memmap2` and `half` are gone (#119). Optional feature-gated: `neuromod`, `axon-encoder`, `candle-core` / `candle-nn`.
 
 ### Published package contents
 
 `Cargo.toml` `exclude` drops agent, CI, and dev-only paths from the crates.io package: `/.agents/`, `/.coderabbit.yaml`, `/.github/`, `/.gitignore`, `/AGENTS.md`, `/codecov.yml`, and `/rust-toolchain.toml`. Sources, tests, licenses, README, and CHANGELOG still ship. `rust-toolchain.toml` stays in the git repo so local and CI builds use the pin; dependents see the MSRV through `rust-version`.
 
+### Candle zip patch
+
+When this repository is the Cargo root, `[patch.crates-io]` remaps `zip` to `compat/zip` (zip 9.0.3 behind the method names candle-core 0.11 calls) because crates.io yanked zip 8.6.0 on 2026-10-16.
+
 ---
 
-*Last updated: October 15, 2026*
+*Last updated: October 16, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `0091748` (main)*
+*Package tip reference: `b4e9a65` (main)*

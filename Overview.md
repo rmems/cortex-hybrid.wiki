@@ -4,7 +4,7 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Wiki map for **rmems/cortex-tensor**, grounded in package `main` @ `4963c98`.
+Wiki map for **rmems/cortex-tensor**, grounded in package `main` @ `b4e9a65` (PR [#119](https://github.com/rmems/cortex-tensor/pull/119): bind checkpoints through engram-parser 0.3.0).
 
 Devin org wiki (if available):  
 https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/cortex-tensor?branch=main
@@ -16,15 +16,15 @@ https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/cortex-tensor?bra
 | [Home](Home) | Intro and links |
 | [Getting Started](Getting-Started) | First steps |
 | [Project Structure](Project-Structure) | Tree |
-| [Architecture](Architecture) | Scope matrix + stage flow |
+| [Architecture](Architecture) | Scope matrix + stage / load flow |
 | [Stage](Stage) | ANN stage contracts + reference executor |
 | [Tensor](Tensor) / [Tensor Ops](Tensor-Ops) | Numerics |
 | [Transformer](Transformer) | Decoder LM blocks |
 | [MoE Router](MoE-Router) | Routing API |
 | [SNN](SNN) | SNN contract + adapters |
-| [GGUF Bridge](GGUF-Bridge) | Checkpoint I/O |
+| [GGUF Bridge](GGUF-Bridge) | Checkpoint binding (engram-parser) |
 | [Model Families](Model-Families) | Retired (`ModelFamily` removed in #62) |
-| [Parser Boundary](Parser-Boundary) | #8 / #32 / #47 coordination |
+| [Parser Boundary](Parser-Boundary) | #8 / #32 / #47 coordination (consume done) |
 | [Errors](Errors) | Error taxonomy |
 | [Sentry](Sentry) | Retired (feature removed) |
 | [CI and Quality](CI-and-Quality) | Pipelines |
@@ -34,6 +34,6 @@ https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/cortex-tensor?bra
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 16, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `4963c98` (main)*
+*Package tip reference: `b4e9a65` (main)*

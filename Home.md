@@ -8,7 +8,7 @@
 
 **Version:** 0.1.0 | **Edition:** 2024 | **MSRV:** 1.99.0 | **License:** MIT OR Apache-2.0
 
-`cortex-tensor` exposes ANN stage contracts (`AnnStage`, `AnnExecutor`) plus an in-tree reference backend (row-major `Tensor`, transformer blocks, dense MoE). Checkpoint parsing stays in `engram-parser`; orchestration stays in `hybrid-fusion`.
+`cortex-tensor` exposes ANN stage contracts (`AnnStage`, `AnnExecutor`) plus an in-tree reference backend (row-major `Tensor`, transformer blocks, dense MoE). Checkpoint parsing stays in published **engram-parser 0.3.0** (consume [#47](https://github.com/rmems/cortex-tensor/issues/47) / [#119](https://github.com/rmems/cortex-tensor/pull/119)); orchestration stays in `hybrid-fusion`.
 
 ## Design Goals
 
@@ -17,6 +17,7 @@
 - **No GPU kernels here** — specialized hybrid GPU work belongs in `myelin-accelerator`
 - **Optional SNN adapters** — `neuromod` and `axon-encoder` features behind `snn` contracts
 - **Optional Candle executor** — `candle` feature → `adapter::CandleExecutor` (CPU f32; #118). Burn still tracked on issue 58
+- **Checkpoint binding only** — GGUF/Safetensors open through engram-parser; no in-tree parser, mmap, or packed dequant in this crate
 
 ## Start Here
 
@@ -24,16 +25,16 @@
 |------|-------------|
 | [Getting Started](Getting-Started) | Install, matmul, transformer, router, stage |
 | [Project Structure](Project-Structure) | Layout and modules |
-| [Architecture](Architecture) | Layers, ownership, stage flow |
+| [Architecture](Architecture) | Layers, ownership, stage + load flow |
 | [Stage](Stage) | `AnnStage` / `AnnExecutor` / `ReferenceExecutor` / `CandleExecutor` |
 | [Tensor](Tensor) | `Tensor` type and element ops |
 | [Tensor Ops](Tensor-Ops) | matmul, norms, mask, embedding, finite policy |
 | [Transformer](Transformer) | Attention, block, `TransformerLM` |
 | [MoE Router](MoE-Router) | `MoeRouter`, routing modes |
 | [SNN](SNN) | `SnnBackend`, adapters, `SpikingMoeRouter` |
-| [GGUF Bridge](GGUF-Bridge) | Checkpoint, dequant, quant types |
+| [GGUF Bridge](GGUF-Bridge) | Checkpoint binding over engram-parser |
 | [Model Families](Model-Families) | **Retired** — `ModelFamily` removed (#62) |
-| [Parser Boundary](Parser-Boundary) | engram-parser (GGUF + `safetensors` feature) |
+| [Parser Boundary](Parser-Boundary) | engram-parser 0.3.0 consume (#47 / #119) |
 | [Errors](Errors) | `CortexError` / `HybridError` |
 | [Sentry](Sentry) | **Retired** — optional Sentry feature removed |
 | [CI and Quality](CI-and-Quality) | GHA, Codecov, Snyk |
@@ -56,6 +57,6 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 ---
 
-*Last updated: October 15, 2026*
+*Last updated: October 16, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `0091748` (main)*
+*Package tip reference: `b4e9a65` (main)*
