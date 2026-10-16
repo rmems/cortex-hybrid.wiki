@@ -16,7 +16,8 @@
 - **No mandatory ML frameworks** — no Candle, Burn, `tch`, or `ort` in default features
 - **No GPU kernels here** — specialized hybrid GPU work belongs in `myelin-accelerator`
 - **Optional SNN adapters** — `neuromod` and `axon-encoder` features behind `snn` contracts
-- **Optional Candle executor** — `candle` feature → `adapter::CandleExecutor` (CPU f32; #118). Burn still tracked on issue 58
+- **External adapter contract** — `ExternalAdapterMarker` / `AdapterCapabilities` / `HiddenStateBuffer` / `NegotiationDocument` report capabilities without naming an engine (#58 / #74)
+- **Optional Candle executor** — `candle` feature → `adapter::CandleExecutor` (CPU f32; #118). `burn` feature is a policy stub with no `burn` dependency (#74)
 - **Checkpoint binding only** — GGUF/Safetensors open through engram-parser; no in-tree parser, mmap, or packed dequant in this crate
 
 ## Start Here
@@ -26,7 +27,7 @@
 | [Getting Started](Getting-Started) | Install, matmul, transformer, router, stage |
 | [Project Structure](Project-Structure) | Layout and modules |
 | [Architecture](Architecture) | Layers, ownership, stage + load flow |
-| [Stage](Stage) | `AnnStage` / `AnnExecutor` / `ReferenceExecutor` / `CandleExecutor` |
+| [Stage](Stage) | `AnnStage` / `AnnExecutor` / `ReferenceExecutor` / adapter contract / `CandleExecutor` / `BurnAdapter` |
 | [Tensor](Tensor) | `Tensor` type and element ops |
 | [Tensor Ops](Tensor-Ops) | matmul, norms, mask, embedding, finite policy |
 | [Transformer](Transformer) | Attention, block, `TransformerLM` |
@@ -59,4 +60,4 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 *Last updated: October 16, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `b4e9a65` (main)*
+*Package tip reference: `d125119` (main)*

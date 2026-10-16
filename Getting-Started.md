@@ -20,6 +20,9 @@ cortex-tensor = { git = "https://github.com/rmems/cortex-tensor", branch = "main
 
 # Candle CPU AnnExecutor (RM-1828 / #118) — no CUDA/MKL/Metal
 cortex-tensor = { git = "https://github.com/rmems/cortex-tensor", branch = "main", features = ["candle"] }
+
+# Burn slot: structured policy stub, adds no dependency (#74)
+cortex-tensor = { git = "https://github.com/rmems/cortex-tensor", branch = "main", features = ["burn"] }
 ```
 
 ```rust
@@ -117,4 +120,4 @@ cargo fmt --all -- --check
 
 *Last updated: October 16, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `b4e9a65` (main)*
+*Package tip reference: `d125119` (main)*

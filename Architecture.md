@@ -6,13 +6,15 @@
 
 ## What this crate is
 
-A **backend-neutral ANN stage layer** plus a **deterministic CPU `f32` reference backend**, with an optional Candle CPU executor:
+A **backend-neutral ANN stage layer** plus a **deterministic CPU `f32` reference backend**, with an external-adapter capability contract and an optional Candle CPU executor:
 
 ```text
 AnnStage / AnnTopology / AnnExecutor   (contracts — no concrete Tensor)
         │
         ├── ReferenceExecutor  ──► Tensor / ops / TransformerLM / dense MoeRouter
-        ├── CandleExecutor     ──► candle-core / candle-nn (feature = "candle")
+        │     └── also ExternalAdapterMarker (HiddenStateBuffer IO, AdapterCapabilities)
+        ├── BurnAdapter        ──► policy stub, no burn crate (feature = "burn")
+        ├── CandleExecutor     ──► candle-core / candle-nn (feature = "candle"; not an ExternalAdapter)
         └── snn::SnnBackend adapters (optional neuromod / axon-encoder)
 ```
 
@@ -32,6 +34,21 @@ flowchart TD
   SnnBackend["SnnBackend"] --> SpikingMoeRouter
   SnnEncoder["SnnEncoder"] --> SpikingMoeRouter
   SnnDecoder["SnnDecoder"] --> SpikingMoeRouter
+```
+
+## External adapter capability flow (#74)
+
+```mermaid
+flowchart LR
+  Adapter["ExternalAdapterMarker<br/>ReferenceExecutor / BurnAdapter"] --> Caps["AdapterCapabilities"]
+  Caps --> Req["require_supported<br/>stage kind, dtype, device"]
+  Req -->|gap| Err["CortexError::UnsupportedOperation"]
+  Req -->|ok| Exec["AnnExecutor::execute"]
+  Caps --> Doc["negotiation_document"]
+  Doc --> NegDoc["NegotiationDocument"]
+  NegDoc -.->|translated by| HF["hybrid-fusion<br/>(not a dependency)"]
+  Buf["HiddenStateBuffer"] -->|import_hidden| Tensor2["backend tensor"]
+  Tensor2 -->|export_hidden| Buf
 ```
 
 ## Checkpoint load / routing flow (#119)
@@ -58,7 +75,9 @@ Parsing, layout, and mmap policy stay in **engram-parser 0.3.0**. This crate onl
 |------|--------|
 | Stage contracts | `AnnStage`, `AnnTopology`, `AnnExecutor`, `run_topology`, `StageKind` |
 | Reference backend | Dense CPU `f32` via `ReferenceExecutor` + `Tensor` |
-| Optional Candle adapter | `adapter::CandleExecutor` behind feature `candle` (RM-1828 / #118) |
+| External adapter contract | `ExternalAdapterMarker`, `AdapterCapabilities`, `HiddenStateBuffer`, `NegotiationDocument` in `src/adapter.rs` (#58 / #74) |
+| Optional Candle executor | `adapter::CandleExecutor` behind feature `candle` (RM-1828 / #118) |
+| Optional Burn slot | `BurnAdapter` policy stub behind feature `burn`; no `burn` dependency (#74) |
 | Tensor math | Contiguous row-major f32, fallible `try_*` ops, finite-value policy |
 | Transformer | Attention, residual block, decoder LM |
 | Dense MoE routing | Gate scores, softmax, deterministic top-k, L2, resample |
@@ -78,6 +97,7 @@ Parsing, layout, and mmap policy stay in **engram-parser 0.3.0**. This crate onl
 | Tokenization | Pair with external tokenizer |
 | Neuron dynamics | [`neuromod`](https://github.com/rmems/neuromod) (optional adapter) |
 | ANN↔SNN placement / orchestration | [`hybrid-fusion`](https://github.com/rmems/hybrid-fusion) (issue 35: not merged here) |
+| Backend selection / ranking / placement | Not done here; `NegotiationDocument` is input for an orchestrator to translate |
 | SAAQ / GPU synapse-source policy | Downstream (`corinth-canal` / `grok-ozempic`); removed from this crate (#65) |
 | ModelFamily enum | Removed (#62); architecture is an opaque checkpoint string |
 | Parallel CPU kernels via `rayon` | Removed unused dep (RM-2099 / `0091748`); kernels are sequential |
@@ -85,7 +105,7 @@ Parsing, layout, and mmap policy stay in **engram-parser 0.3.0**. This crate onl
 
 ## Forbidden as **core** deps
 
-GPU backends (`cust`), frameworks as **default/core** deps (`candle`, `tch`, `ort`), domain orchestration crates, and any **dependency on** `rmems/corinth-canal`. Extraction is a **one-way copy**. Candle is allowed only behind the optional `candle` feature (`candle-core` / `candle-nn` 0.11 with `default-features = false`). When this package is the Cargo root, `[patch.crates-io]` points `zip` at `compat/zip` (zip 9.0.3 facade) because crates.io yanked zip 8.6.0 that candle-core 0.11 still requires.
+GPU backends (`cust`), frameworks as **default/core** deps (`candle`, `burn`, `tch`, `ort`), domain orchestration crates, and any **dependency on** `rmems/corinth-canal`. Extraction is a **one-way copy**. Candle is allowed only behind the optional `candle` feature (`candle-core` / `candle-nn` 0.11 with `default-features = false`). When this package is the Cargo root, `[patch.crates-io]` points `zip` at `compat/zip` (zip 9.0.3 facade) because crates.io yanked zip 8.6.0 that candle-core 0.11 still requires.
 
 ## Provenance
 
@@ -102,4 +122,4 @@ Surgically extracted from a larger hybrid codebase (`corinth-canal` / historical
 
 *Last updated: October 16, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `b4e9a65` (main)*
+*Package tip reference: `d125119` (main)*

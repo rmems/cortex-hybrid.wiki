@@ -4,9 +4,9 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-`src/stage.rs` — backend-neutral ANN stage-execution contracts (RM-1822, #69) and the dense CPU reference executor. Optional Candle executor: `src/adapter/` (RM-1828, #118).
+`src/stage.rs` — backend-neutral ANN stage-execution contracts (RM-1822, #69) and the dense CPU reference executor. The external-adapter capability contract lives in `src/adapter.rs` (#58, merged in [#74](https://github.com/rmems/cortex-tensor/pull/74) / `d125119`); the optional Candle executor and Burn policy stub are child modules under `src/adapter/`.
 
-Public re-exports from the crate root: `AnnStage`, `AnnTopology`, `AnnExecutor`, `ReferenceExecutor`, `StageId`, `StageKind`. With `features = ["candle"]`, `cortex_tensor::adapter` exports `CandleExecutor`, `CandleTensor`, bind weight structs, and `import_hidden_state` / `export_hidden_state`.
+Public re-exports from the crate root: `AnnStage`, `AnnTopology`, `AnnExecutor`, `ReferenceExecutor`, `StageId`, `StageKind`. `cortex_tensor::stage` also re-exports the adapter contract types (`ExternalAdapter`, `ExternalAdapterMarker`, `AdapterCapabilities`, `BackendLimitations`, `DeviceClass`, `HiddenStateBuffer`, `NegotiationDocument`), plus `BurnAdapter` with `features = ["burn"]`. The `adapter` module is now compiled in every build. With `features = ["candle"]`, `cortex_tensor::adapter` additionally exports `CandleExecutor`, `CandleTensor`, bind weight structs, and `import_hidden_state` / `export_hidden_state`.
 
 ## Vocabulary
 
@@ -14,11 +14,12 @@ Public re-exports from the crate root: `AnnStage`, `AnnTopology`, `AnnExecutor`,
 |------|------|
 | `StageId` | Validated dotted-path newtype (`[a-z0-9_]+` segments) |
 | `StageKind` | What a stage computes: `Embedding`, `Attention`, `Normalization` (`NormKind`), `Mlp` (`MlpKind`), `MoeRouter`, `MoeExpert`, `Add`, `Readout`, `Custom` |
-| `StageKindTag` | Fieldless capability tag (separate dense/gated MLP and layer/RMS norm tags) |
+| `StageKindTag` | Fieldless capability tag (separate dense/gated MLP and layer/RMS norm tags); `as_str()` / `Display` give stable negotiation tokens (`embedding`, `dense_mlp`, `moe_router`, …) |
 | `StageSource` | Input wiring: `External` named ingress or earlier `Stage` |
 | `AnnStage` | One stage: id + kind + sources (no tensor data, no serde) |
 | `AnnTopology` | Validated, topologically ordered graph of stages; supports `sub_span` |
-| `AnnCapabilities` | Which stage kinds and `DType`s a backend can run |
+| `AnnCapabilities` | Which stage kinds and `DType`s a backend can run (now `PartialEq`/`Eq`) |
+| `DType` | `F32` / `F16` / `BF16`; `as_str()` gives `"f32"`, `"f16"`, `"bf16"` |
 | `AnnExecutor` | Execution trait generic over the backend's tensor type (never names `crate::Tensor`) |
 | `ExternalBindings` | Resolves external ingress (tokens or hidden-state tensors) for `run_topology` |
 | `run_topology` | Composition driver over an executor + topology |
@@ -31,13 +32,37 @@ Dense CPU `f32` backend (`backend` id `"reference"`). Reuses the same kernels as
 
 Supported stage tags include embedding, attention, layer/RMS norm, dense MLP, add, and readout. **MoE router, MoE expert, and gated MLP** stages are in the vocabulary but are rejected with `CortexError::UnsupportedStage`.
 
+`ReferenceExecutor` implements `ExternalAdapterMarker`. Its adapter report is CPU-only, unbatched, with no sequence cache and `hidden_state_io: true`; it lists `F16`/`BF16`, `Cuda`/`Metal`, and every unsupported stage tag as explicit refusals. Inherent `ReferenceExecutor::export_hidden(&Tensor)` and `import_hidden(&HiddenStateBuffer)` copy row-major `f32`; import rejects a non-`f32` buffer with `StageDTypeMismatch` and an element-count/shape mismatch with `StageFailed`. An imported buffer can feed `run_topology` without re-embedding.
+
+## External adapter contract (`src/adapter.rs`)
+
+Core types here never name Candle, Burn, or any engine's tensor or device type.
+
+| Type | Role |
+|------|------|
+| `ExternalAdapterMarker` | Trait over `AnnExecutor`: `adapter_capabilities()`, `export_hidden(&Self::Tensor)`, `import_hidden(&HiddenStateBuffer)` |
+| `ExternalAdapter` | Unit struct namespace for generic calls (`capabilities`, `execute`, `export_hidden`, `import_hidden`) without naming an engine |
+| `AdapterCapabilities` | `ann: AnnCapabilities` + `devices`, `batch`, `sequence_cache`, `hidden_state_io`, `limitations` |
+| `BackendLimitations` | Explicit refusals: `unsupported_tags`, `unsupported_dtypes`, `unsupported_devices`, plus `notes` |
+| `DeviceClass` | `Cpu`, `Cuda`, `Metal` (non-exhaustive). A reported fact only; this crate ships no CUDA or Metal kernels |
+| `HiddenStateBuffer` | Owned row-major `data: Vec<f32>`, `shape`, `dtype`. The conversion boundary, not a checkpoint or universal tensor wire |
+| `NegotiationDocument` | Sorted string facts (`stage_kinds`, `dtypes`, `devices`, flags, `stage_kind:`/`dtype:`/`device:`-prefixed refusals, notes) for an orchestrator to translate |
+
+`AdapterCapabilities::require_supported(stage_id, kind, dtype, device)` checks stage kind, then dtype, then device. Anything not advertised is rejected with `CortexError::UnsupportedOperation`, whether it sits in the explicit refusal lists (detail "is not supported") or was never listed ("is not advertised"). `negotiation_document()` is a pure projection and appends a note that it does not place or rank backends. The free function `adapter::require_supported_dtype` checks a tensor's reported dtype against `AnnCapabilities`.
+
+This crate does not select, rank, or place backends; that stays with `hybrid-fusion`.
+
+### BurnAdapter (optional `burn`)
+
+`features = ["burn"]` adds `BurnAdapter` (constructor `BurnAdapter::unavailable()`, backend `"burn"`) with stand-in tensor `BurnTensorView`. It does **not** depend on the `burn` crate. It advertises nothing, lists every stage tag, dtype, and device as refused, returns `UnsupportedOperation` (category `policy`) from hidden-state import/export, and `UnsupportedStage` from `execute`. Per `Cargo.toml`, burn 0.21's `rust-version` 1.92 is compatible with the 1.99.0 pin, so leaving the dependency out is policy, not a toolchain gap.
+
 ## CandleExecutor (optional `candle`)
 
-CPU `f32` `AnnExecutor` (`backend` id `"candle"`, module `adapter`, feature `candle`). Stage bodies call Candle's `Embedding`, `Linear`, `LayerNorm`, `RmsNorm`, GELU, `swiglu`, and CPU flash-attention; this crate does not reimplement those kernels. Row-major `f32` hidden state crosses the boundary only through `import_hidden_state` / `export_hidden_state` (and reference-tensor wrappers). Weights are transposed into Candle layout once at bind time. Bind helpers validate shapes before allocation.
+CPU `f32` `AnnExecutor` (`backend` id `"candle"`, module `adapter`, feature `candle`). It is **not** an `ExternalAdapterMarker`: values cross it through its own `HiddenState` type, not `HiddenStateBuffer`. Stage bodies call Candle's `Embedding`, `Linear`, `LayerNorm`, `RmsNorm`, GELU, `swiglu`, and CPU flash-attention; this crate does not reimplement those kernels. Row-major `f32` values cross the boundary through `import_hidden_state` / `export_hidden_state` (and reference-tensor wrappers). Weights are transposed into Candle layout once at bind time. Bind helpers validate shapes before allocation.
 
-Supported tags: embedding, attention, layer/RMS norm, **dense MLP and gated MLP**, add, readout. MoE router, MoE expert, and custom stages return `UnsupportedStage`. CUDA, MKL, and Metal stay disabled (`default-features = false` on `candle-core` / `candle-nn` 0.11). Burn remains an open adapter under issue 58.
+Supported tags: embedding, attention, layer/RMS norm, **dense MLP and gated MLP**, add, readout. MoE router, MoE expert, and custom stages return `UnsupportedStage`. CUDA, MKL, and Metal stay disabled (`default-features = false` on `candle-core` / `candle-nn` 0.11).
 
-Integration tests: `tests/candle_executor.rs`.
+Integration tests: `tests/candle_executor.rs` (Candle) and `tests/adapter_contract.rs` (adapter contract, plus the `burn` stub test).
 
 ## Related
 
@@ -47,6 +72,6 @@ Integration tests: `tests/candle_executor.rs`.
 
 ---
 
-*Last updated: October 15, 2026*
+*Last updated: October 16, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `0091748` (main)*
+*Package tip reference: `d125119` (main)*

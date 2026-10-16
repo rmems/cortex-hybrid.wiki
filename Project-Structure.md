@@ -12,9 +12,10 @@ cortex-tensor/
 │   ├── types.rs               # EMBEDDING_DIM, ExtractTokenOptions, RoutingMode
 │   ├── reference_json.rs      # bounded from_slice_with_limit for untrusted fixtures
 │   ├── stage.rs               # AnnStage / AnnExecutor / ReferenceExecutor
-│   ├── adapter/               # feature = "candle" — CandleExecutor
-│   │   ├── mod.rs
-│   │   └── candle.rs
+│   ├── adapter.rs             # ExternalAdapter contract, AdapterCapabilities, HiddenStateBuffer (always built)
+│   ├── adapter/
+│   │   ├── candle.rs          # feature = "candle" — CandleExecutor
+│   │   └── burn_adapter.rs    # feature = "burn" — BurnAdapter policy stub
 │   ├── snn/
 │   │   ├── mod.rs             # SnnBackend, SpikingMoeRouter, RateEncoder, …
 │   │   ├── neuromod_adapter.rs  # feature = "neuromod"
@@ -39,6 +40,7 @@ cortex-tensor/
 ├── compat/
 │   └── zip/                   # zip 9.0.3 facade for candle-core 0.11 (yanked 8.6.0)
 ├── tests/
+│   ├── adapter_contract.rs    # #58 adapter contract (+ burn stub test)
 │   ├── public_api_compat.rs
 │   ├── reference_goldens.rs
 │   ├── reference_serde.rs
@@ -65,6 +67,7 @@ cortex-tensor/
 | `neuromod` | off | `snn::NeuromodNetwork` over `neuromod` 0.7 |
 | `axon-encoder` | off | `snn::AxonEncoder` over `axon-encoder` 0.5 |
 | `candle` | off | `adapter::CandleExecutor` over `candle-core` / `candle-nn` 0.11 (CPU only) |
+| `burn` | off | `stage::BurnAdapter` structured policy stub; adds no dependency |
 
 ## Crate metadata
 
@@ -92,4 +95,4 @@ When this repository is the Cargo root, `[patch.crates-io]` remaps `zip` to `com
 
 *Last updated: October 16, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `b4e9a65` (main)*
+*Package tip reference: `d125119` (main)*

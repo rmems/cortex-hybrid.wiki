@@ -28,14 +28,15 @@ pub type Result<T> = std::result::Result<T, CortexError>;
 | `MoeForward` | Router forward failures |
 | `NanRoutingScore` | NaN gate / membrane scores |
 | `SnnBackend` / `SnnChannelMismatch` / `SnnNan` / `SnnSpikeOutOfRange` | SNN adapters |
+| `UnsupportedOperation { backend, stage_id, category, detail }` | External adapter refused something its capability report does not cover; `category` is a stable key (`stage_kind`, `dtype`, `device`, `policy`), not a ranking (#74) |
 | `InvalidStageId` / `InvalidTopology` / `UnsupportedStage` / `MissingStageParams` / `StageInputArity` / `StageInputKind` / `StageDTypeMismatch` / `MissingStageBinding` / `StageFailed` | Stage layer |
 | `Io` / `Serde` / `SerdeInputTooLarge` | std / json / bounded fixtures |
 | `Msg` | Catch-all string |
 
-`OlmoeForward` was renamed to `MoeForward`. Exhaustive matches on `CortexError` must account for the stage and SNN variants.
+`OlmoeForward` was renamed to `MoeForward`. Exhaustive matches on `CortexError` must account for the stage and SNN variants, and (breaking, #74) the new `UnsupportedOperation` variant.
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 16, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `4963c98` (main)*
+*Package tip reference: `d125119` (main)*
