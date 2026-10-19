@@ -38,7 +38,7 @@
 | [Parser Boundary](Parser-Boundary) | engram-parser 0.3.0 consume (#47 / #119) |
 | [Errors](Errors) | `CortexError` / `HybridError` |
 | [Sentry](Sentry) | **Retired** — optional Sentry feature removed |
-| [CI and Quality](CI-and-Quality) | GHA, Codecov, Snyk |
+| [CI and Quality](CI-and-Quality) | GHA, Codecov, clippy and rustdoc gates |
 | [Testing](Testing) | Unit, goldens, stage, SNN |
 | [Ecosystem](Ecosystem) | Sibling crates |
 | [Glossary](Glossary) | Terms |
@@ -58,6 +58,6 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 ---
 
-*Last updated: October 16, 2026*
+*Last updated: October 18, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `d125119` (main)*
+*Package tip reference: `2d0c684` (main)*
