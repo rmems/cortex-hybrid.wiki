@@ -44,11 +44,11 @@ Overflowing shape products return `CortexError::SizeOverflow` instead of wrappin
 
 ## Activations
 
-`relu`, approximate `gelu`, `silu`, `fast_sigmoid`.
+`relu`, approximate `gelu`, `silu`, `fast_sigmoid`. NaN propagates through all four; at `±Inf` they return the mathematical limits (`gelu` / `silu` give `+Inf` / `0`, `fast_sigmoid` gives `±1`) instead of NaN ([#124](https://github.com/rmems/cortex-tensor/pull/124)). See the policy tables in [Tensor Ops](Tensor-Ops).
 
 ## Reductions
 
-`sum`, `mean` (empty → `NaN`), `max_val`, `argmax`, `softmax_last` / `try_softmax_last`, `row` / `try_row`.
+`sum`, `mean` (empty → `NaN`), `max_val` (empty → `-Inf`, any NaN → NaN), `argmax`, `softmax_last` / `try_softmax_last`, `row` / `try_row`. `sum` and `mean` accumulate a Neumaier-compensated `f64` total and cast to `f32` once, so they no longer stall at `2^24` or overflow on a finite total ([#124](https://github.com/rmems/cortex-tensor/pull/124)).
 
 ## Related
 
@@ -57,6 +57,6 @@ Overflowing shape products return `CortexError::SizeOverflow` instead of wrappin
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 18, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `4963c98` (main)*
+*Package tip reference: `a0fd18e` (main)*

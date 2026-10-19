@@ -23,6 +23,7 @@ In-module tests for shape, transpose, softmax, GELU, tiny LM `try_forward`, hidd
 | Top-k ties / NaN | deterministic order; `NanRoutingScore` |
 | Token extract | native `hidden_size`; `ExtractTokenOptions` |
 | Q5_K / Q6_K dequant smoke | via engram-parser decoders (fixtures in `moe/tests`) |
+| Q5_K nibble order (#88) | `q5_k_token_row_follows_llama_cpp_low_then_high_nibble_order` in `moe/checkpoint.rs` pins 32 low-nibble then 32 high-nibble values per 64-wide group, before and after `bind_router_weights` ([#123](https://github.com/rmems/cortex-tensor/pull/123)) |
 | Optional real checkpoint | `GGUF_CHECKPOINT_PATH` env → `probe_model` |
 
 Embedded SpikingSim membrane tests are gone; see `snn/tests.rs`.
@@ -51,6 +52,6 @@ Embedded SpikingSim membrane tests are gone; see `snn/tests.rs`.
 
 ---
 
-*Last updated: October 16, 2026*
+*Last updated: October 18, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `d125119` (main)*
+*Package tip reference: `a0fd18e` (main)*

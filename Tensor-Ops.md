@@ -14,13 +14,13 @@
 | `try_rms_norm` / `rms_norm` | RMSNorm |
 | `try_softmax` / `softmax` | Last-axis stable softmax; `try_*` rejects rank `> 2` |
 | `try_embedding` / `embedding` | Gather rows; OOV → `TokenIndex` |
-| `try_causal_mask` / `causal_mask` | Additive causal attention mask |
+| `try_causal_mask` / `causal_mask` | Additive causal attention mask; still public for callers and golden tests, but `MultiHeadAttention` no longer uses it ([#122](https://github.com/rmems/cortex-tensor/pull/122)) |
 
 These power `transformer` forward paths and `ReferenceExecutor`.
 
 ## Finite-value policy (`tensor::finite`)
 
-Documented policy for softmax / LayerNorm / RMSNorm / L2 (#50, docs #55):
+Documented policy for softmax / LayerNorm / RMSNorm / L2 (#50, docs #55), plus activations and reductions ([#124](https://github.com/rmems/cortex-tensor/pull/124), issue #95):
 
 | Constant | Value |
 |----------|-------|
@@ -29,10 +29,26 @@ Documented policy for softmax / LayerNorm / RMSNorm / L2 (#50, docs #55):
 
 Softmax is max-subtracted with explicit NaN / `+Inf` split and all-`-Inf` uniform behavior; partition sums use `f64` then an `f32` residual. Norms accumulate moments in `f64`; affine overflow saturates to `±f32::MAX`.
 
+| Activation | NaN | `+Inf` | `-Inf` |
+|------------|-----|--------|--------|
+| `relu` | NaN | `+Inf` | `0` |
+| `gelu` (tanh) | NaN | `+Inf` | `0` |
+| `silu` | NaN | `+Inf` | `0` |
+| `fast_sigmoid` `x / (1 + abs(x))` | NaN | `1` | `-1` |
+
+| Reduction case | `sum` | `mean` | `max_val` |
+|----------------|-------|--------|-----------|
+| Empty | `0` | NaN | `-Inf` |
+| Any NaN | NaN | NaN | NaN |
+| `+Inf` and `-Inf` both present | NaN | NaN | `+Inf` |
+| Finite | Neumaier-compensated `f64` total, cast to `f32` once | compensated `f64` total `/ numel`, cast once | the maximum, equal to `data()[argmax()]` |
+
+Attention applies the softmax policy only to each row's causal prefix (see [Transformer](Transformer)).
+
 **Note:** Project **non-goals** forbid shipping a CUDA backend in this crate. Treat ops as CPU reference kernels.
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 18, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `4963c98` (main)*
+*Package tip reference: `a0fd18e` (main)*

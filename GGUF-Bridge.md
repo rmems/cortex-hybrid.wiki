@@ -31,7 +31,7 @@ drop rest of checkpoint (no long-lived full-file mapping)
 | F32 | Gate (rank-2 required) and embeddings |
 | F16 | Embeddings |
 | Q8_0 | Token-row dequant via `dequantize_q8_0` |
-| Q5_K | Token-row dequant via `dequantize_q5_k` |
+| Q5_K | Token-row dequant via `dequantize_q5_k`; each 64-wide group is 32 low-nibble then 32 high-nibble values, matching llama.cpp `dequantize_row_q5_K` (regression pinned in [#123](https://github.com/rmems/cortex-tensor/pull/123), closes #88) |
 | Q6_K | Token-row dequant via `dequantize_q6_k` |
 | IQ3_S / IQ3_XXS | **Explicit errors** — engram-parser 0.3.0 does not decode those wire types |
 
@@ -57,6 +57,6 @@ Shapes are outermost-first (`[vocab, hidden]` for token rows). Gate weights are 
 
 ---
 
-*Last updated: October 16, 2026*
+*Last updated: October 18, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `b4e9a65` (main)*
+*Package tip reference: `a0fd18e` (main)*

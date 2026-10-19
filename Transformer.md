@@ -16,7 +16,18 @@ pub use model::{TransformerConfig, TransformerLM};
 
 ## MultiHeadAttention
 
-Scaled multi-head dot-product attention with **causal masking**. Weights are dense `Tensor`s (Q/K/V/out projections). Constructed with `new(dim, num_heads)`. Fallible forward paths use the finite-value softmax policy.
+Scaled multi-head dot-product attention with **causal-prefix softmax** ([`src/transformer/attention.rs`](https://github.com/rmems/cortex-tensor/blob/a0fd18e/src/transformer/attention.rs)). Weights are dense `Tensor`s (Q/K/V/out projections). Constructed with `new(dim, num_heads)`. Fallible forward paths use the finite-value softmax policy.
+
+Since PR [#122](https://github.com/rmems/cortex-tensor/pull/122) (issue #94), query row `r` is softmaxed over its visible prefix `0..=r` only and future slots are written as exact `0.0`; the additive causal mask is no longer materialised. `attn × V` also sums only value rows `0..=r`, so a NaN / `±Inf` at a future position can't reach earlier tokens through `0.0 * NaN`. An all-`-Inf` visible prefix is uniform over the prefix (not over future tokens). Rows with a finite visible score and finite future scores give the same output as before; finite `attn × V` results are bit-identical to the dense product.
+
+```mermaid
+flowchart LR
+  X["x [seq, dim]"] --> QKV["Q / K / V projections"]
+  QKV --> S["scores = Q·Kᵀ / √hd"]
+  S --> P["softmax over prefix 0..=r<br/>future slots = 0.0"]
+  P --> C["attn × V over rows 0..=r"]
+  C --> O["out projection"]
+```
 
 ## TransformerBlock
 
@@ -48,6 +59,6 @@ Requires `seq_len ≤ max_seq_len`. Prefer `try_*` in new code.
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 18, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `4963c98` (main)*
+*Package tip reference: `a0fd18e` (main)*
