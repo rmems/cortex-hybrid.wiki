@@ -62,6 +62,20 @@ Top-k ranks finite scores descending, breaks ties by ascending expert ID, reject
 
 Gate scores: if checkpoint+adapter present → `checkpoint_gate_scores` on F32 routing tensor (after resample to `hidden_size` + L2); else synthetic chunk sums for stubs.
 
+### Gate layout (`ffn_gate_inp`)
+
+`checkpoint_gate_scores` in [`src/moe/routing.rs`](https://github.com/rmems/cortex-tensor/blob/5e41e52/src/moe/routing.rs) follows llama.cpp's layout. llama.cpp writes the gate as GGUF `ne = [n_embd, n_expert]`, which engram-parser hands over outermost-first as `[experts, hidden]`, so expert `e` is the contiguous row `W[e * hidden + dim]`. The orientation is resolved once per call as a private `GateLayout`:
+
+| Shape (outermost-first) | Layout | Index |
+|-------------------------|--------|-------|
+| `[d0 >= experts, hidden]` | `ExpertRows` (llama.cpp) | `e * hidden + dim` |
+| `[hidden, d1 >= experts]` | `ExpertColumns` (transposed storage) | `dim * experts + e` |
+| anything else | `UnsupportedFormat` error | |
+
+A square gate has no shape cue, so expert rows win. A gate with more rows than routed experts reads rows `0..num_experts`. The payload length is checked once up front: an overflowing shape or a payload shorter than `d0 * d1` is a `ModelLoad` error with separate messages.
+
+Before the engram-parser 0.3.0 migration the gate was read transposed (`W[dim * n_expert + e]`), so `DenseSim` and `SpikingMoeRouter` could silently pick the wrong expert. The migration's shapes already fixed the arithmetic; [#125](https://github.com/rmems/cortex-tensor/pull/125) (closes #89, part of audit #85) makes the convention explicit and adds asymmetric-marker regression tests (see [Testing](Testing)).
+
 ## Other API
 
 | Method | Role |
@@ -83,6 +97,6 @@ No `family()`, `reset_state()`, or synapse-source accessors.
 
 ---
 
-*Last updated: October 16, 2026*
+*Last updated: October 19, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `b4e9a65` (main)*
+*Package tip reference: `5e41e52` (main)*

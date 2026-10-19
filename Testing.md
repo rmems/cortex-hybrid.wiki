@@ -24,6 +24,7 @@ In-module tests for shape, transpose, softmax, GELU, tiny LM `try_forward`, hidd
 | Token extract | native `hidden_size`; `ExtractTokenOptions` |
 | Q5_K / Q6_K dequant smoke | via engram-parser decoders (fixtures in `moe/tests`) |
 | Q5_K nibble order (#88) | `q5_k_token_row_follows_llama_cpp_low_then_high_nibble_order` in `moe/checkpoint.rs` pins 32 low-nibble then 32 high-nibble values per 64-wide group, before and after `bind_router_weights` ([#123](https://github.com/rmems/cortex-tensor/pull/123)) |
+| Gate layout (#89) | Gates built with cell value `100 * expert + dim` in GGUF `ne` order; `routing.rs` unit tests pin `GateLayout` rows/columns, one-hot scores, the expert-5 repro, wide gates, and short-payload / unknown-orientation errors; `dense_sim_selects_expert_by_gguf_ne_order_row` and `dense_sim_gate_scores_match_marked_cells` in `moe/tests.rs` and `spiking_forward_selects_expert_by_gguf_ne_order_row` in `snn/tests.rs` cover `MoeRouter::forward`, `gate_scores`, and `SpikingMoeRouter::forward`. A transposed read fails them ([#125](https://github.com/rmems/cortex-tensor/pull/125)) |
 | Optional real checkpoint | `GGUF_CHECKPOINT_PATH` env → `probe_model` |
 
 Embedded SpikingSim membrane tests are gone; see `snn/tests.rs`.
@@ -52,6 +53,6 @@ Embedded SpikingSim membrane tests are gone; see `snn/tests.rs`.
 
 ---
 
-*Last updated: October 18, 2026*
+*Last updated: October 19, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `a0fd18e` (main)*
+*Package tip reference: `5e41e52` (main)*

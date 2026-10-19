@@ -35,7 +35,7 @@ drop rest of checkpoint (no long-lived full-file mapping)
 | Q6_K | Token-row dequant via `dequantize_q6_k` |
 | IQ3_S / IQ3_XXS | **Explicit errors** — engram-parser 0.3.0 does not decode those wire types |
 
-Shapes are outermost-first (`[vocab, hidden]` for token rows). Gate weights are row-major on those shapes.
+Shapes are outermost-first (`[vocab, hidden]` for token rows). Gate weights are row-major on those shapes: llama.cpp's `ffn_gate_inp` (GGUF `ne = [n_embd, n_expert]`) arrives as `[experts, hidden]`, so each expert is one contiguous row; transposed `[hidden, experts]` storage is also accepted ([gate layout](MoE-Router#gate-layout-ffn_gate_inp), [#125](https://github.com/rmems/cortex-tensor/pull/125)).
 
 ## What is gone
 
@@ -57,6 +57,6 @@ Shapes are outermost-first (`[vocab, hidden]` for token rows). Gate weights are 
 
 ---
 
-*Last updated: October 18, 2026*
+*Last updated: October 19, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `a0fd18e` (main)*
+*Package tip reference: `5e41e52` (main)*
