@@ -11,7 +11,7 @@ cargo test --all-features
 
 ## Tensor / transformer
 
-In-module tests for shape, transpose, softmax, GELU, tiny LM `try_forward`, hidden states, overflow-safe construction.
+In-module tests for shape, transpose, softmax, GELU, tiny LM `try_forward`, hidden states, overflow-safe construction, and seeded init (below).
 
 ## MoE (`moe/tests.rs` + routing tests)
 
@@ -28,6 +28,14 @@ In-module tests for shape, transpose, softmax, GELU, tiny LM `try_forward`, hidd
 | Optional real checkpoint | `GGUF_CHECKPOINT_PATH` env → `probe_model` |
 
 Embedded SpikingSim membrane tests are gone; see `snn/tests.rs`.
+
+## SNN (`snn/tests.rs`)
+
+Since [#130](https://github.com/rmems/cortex-tensor/pull/130): `spike_boost_promotes_spiked_expert_with_negative_gate_logits`, `spike_boost_is_monotone_in_spike_count_regardless_of_logit_sign`, `spike_boost_gain_is_configurable_and_validated`, `hidden_scale_is_bounded_and_silent_tick_keeps_dense_mass`, `hidden_keeps_dense_mass_when_only_unselected_experts_spike`, saturation tests (`spike_boost_saturates_instead_of_overflowing`, `finite_gate_plus_large_bonus_saturates_to_finite_score`), and rejects for out-of-range spikes, duplicate spikes, wrong-length readouts, and negative or non-finite readouts.
+
+## Seeded construction
+
+Since [#138](https://github.com/rmems/cortex-tensor/pull/138): `try_randn_rejects_bad_params`, `try_randn_rejects_overflowing_std`, `try_randn_with_rng_is_reproducible` (`tensor/mod.rs`); `ffn_rejects_zero_dims`, `seeded_stream_is_pinned` (golden ChaCha8 values), `seeded_block_is_reproducible`, `ffn_output_variance_is_near_input_variance` (`transformer/block.rs`); `seeded_model_is_reproducible` (`transformer/model.rs`).
 
 ## Integration / golden suites (`tests/`)
 
@@ -55,4 +63,4 @@ Embedded SpikingSim membrane tests are gone; see `snn/tests.rs`.
 
 *Last updated: October 19, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `5e41e52` (main)*
+*Package tip reference: `c44231a` (main)*

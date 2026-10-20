@@ -16,7 +16,7 @@ pub use model::{TransformerConfig, TransformerLM};
 
 ## MultiHeadAttention
 
-Scaled multi-head dot-product attention with **causal-prefix softmax** ([`src/transformer/attention.rs`](https://github.com/rmems/cortex-tensor/blob/a0fd18e/src/transformer/attention.rs)). Weights are dense `Tensor`s (Q/K/V/out projections). Constructed with `new(dim, num_heads)`. Fallible forward paths use the finite-value softmax policy.
+Scaled multi-head dot-product attention with **causal-prefix softmax** ([`src/transformer/attention.rs`](https://github.com/rmems/cortex-tensor/blob/a0fd18e/src/transformer/attention.rs)). Weights are dense `Tensor`s (Q/K/V/out projections). Constructed with `new(dim, num_heads)`, `try_new`, `try_new_seeded(dim, num_heads, seed)`, or `try_new_with_rng(dim, num_heads, rng)`. Fallible forward paths use the finite-value softmax policy.
 
 Since PR [#122](https://github.com/rmems/cortex-tensor/pull/122) (issue #94), query row `r` is softmaxed over its visible prefix `0..=r` only and future slots are written as exact `0.0`; the additive causal mask is no longer materialised. `attn × V` also sums only value rows `0..=r`, so a NaN / `±Inf` at a future position can't reach earlier tokens through `0.0 * NaN`. An all-`-Inf` visible prefix is uniform over the prefix (not over future tokens). Rows with a finite visible score and finite future scores give the same output as before; finite `attn × V` results are bit-identical to the dense product.
 
@@ -31,7 +31,9 @@ flowchart LR
 
 ## TransformerBlock
 
-Pre-LayerNorm style residual stack: attention → residual → MLP (`FeedForward`) → residual. Constructed with `new(dim, num_heads, mlp_dim)`.
+Pre-LayerNorm style residual stack: attention → residual → MLP (`FeedForward`) → residual. Constructed with `new(dim, num_heads, ff_dim)`, `try_new`, `try_new_seeded(…, seed)`, or `try_new_with_rng(…, rng)`.
+
+`FeedForward` and `TransformerBlock` constructors return `InvalidConfig` for a zero `dim` or `ff_dim` (the `new` variants panic). Since [#138](https://github.com/rmems/cortex-tensor/pull/138) (issue #101), `FeedForward` scales `w1` by `1/sqrt(dim)` and `w2` by `1/sqrt(ff_dim)` (each matmul's fan-in); `w2` used `1/sqrt(dim)` before, so default-constructed FFN output variance grew with `ff_dim / dim`.
 
 ## TransformerLM / TransformerConfig
 
@@ -45,7 +47,8 @@ token embed + pos embed → N × TransformerBlock → final LN → LM head
 |-----|----------|
 | `TransformerConfig::tiny()` | Small config for tests |
 | `TransformerConfig::olmo_1b()` | Larger named config |
-| `TransformerLM::try_new` / `new` | Init weights |
+| `TransformerLM::try_new` / `new` | Init weights from the thread RNG |
+| `TransformerLM::try_new_seeded(cfg, seed)` / `try_new_with_rng(cfg, rng)` | Same config + seed always rebuilds the same model (pinned ChaCha8 stream, #138) |
 | `try_forward` / `forward` | Logits `[seq, vocab]` |
 | `try_hidden_states` / `hidden_states` | Post-block hidden before LM head |
 | `param_count()` | Estimated params |
@@ -59,6 +62,6 @@ Requires `seq_len ≤ max_seq_len`. Prefer `try_*` in new code.
 
 ---
 
-*Last updated: October 18, 2026*
+*Last updated: October 19, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `a0fd18e` (main)*
+*Package tip reference: `c44231a` (main)*

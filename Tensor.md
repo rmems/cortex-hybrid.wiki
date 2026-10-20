@@ -22,9 +22,14 @@ pub struct Tensor {
 |--------|-------|
 | `try_from_vec` / `from_vec` | Checked `numel` + stride arithmetic; prefer `try_*` |
 | `try_zeros` / `try_ones` / `try_full` / `try_randn` | Fallible fills; panic wrappers remain |
+| `try_randn_with_rng` | Same as `try_randn` but draws from the caller's RNG, so a seeded RNG reproduces the tensor ([#138](https://github.com/rmems/cortex-tensor/pull/138)) |
 | `zeros` / `ones` / `full` / `randn` | Pre-1.0 compatibility wrappers |
 
 Overflowing shape products return `CortexError::SizeOverflow` instead of wrapping (#76, #51).
+
+### Random init (`randn`)
+
+Since [#138](https://github.com/rmems/cortex-tensor/pull/138) (issue #101, commit `ad2a932`): `try_randn` returns `InvalidConfig` unless `mean` is finite and `std` is finite and `>= 0`, and also if a finite but huge `mean`/`std` overflows `f32` while sampling. `randn` panics in those cases. Box-Muller now uses both outputs of each draw and no longer clamps the tails, so random streams differ from earlier releases. The `*_seeded` model constructors use a crate-private `seeded_rng(seed)`, a pinned ChaCha8 stream from the new `rand_chacha` dependency, because `StdRng`'s algorithm may change between `rand` releases.
 
 ## Accessors
 
@@ -57,6 +62,6 @@ Overflowing shape products return `CortexError::SizeOverflow` instead of wrappin
 
 ---
 
-*Last updated: October 18, 2026*
+*Last updated: October 19, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `a0fd18e` (main)*
+*Package tip reference: `c44231a` (main)*

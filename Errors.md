@@ -28,15 +28,16 @@ pub type Result<T> = std::result::Result<T, CortexError>;
 | `MoeForward` | Router forward failures |
 | `NanRoutingScore` | NaN gate / membrane scores |
 | `SnnBackend` / `SnnChannelMismatch` / `SnnNan` / `SnnSpikeOutOfRange` | SNN adapters |
+| `SnnDuplicateSpike` / `SnnReadoutLength` / `SnnInvalidReadout` | Post-step backend/decoder validation in `SpikingMoeRouter` (#130); see [SNN](SNN#validation) |
 | `UnsupportedOperation { backend, stage_id, category, detail }` | External adapter refused something its capability report does not cover; `category` is a stable key (`stage_kind`, `dtype`, `device`, `policy`), not a ranking (#74) |
 | `InvalidStageId` / `InvalidTopology` / `UnsupportedStage` / `MissingStageParams` / `StageInputArity` / `StageInputKind` / `StageDTypeMismatch` / `MissingStageBinding` / `StageFailed` | Stage layer |
 | `Io` / `Serde` / `SerdeInputTooLarge` | std / json / bounded fixtures |
 | `Msg` | Catch-all string |
 
-`OlmoeForward` was renamed to `MoeForward`. Exhaustive matches on `CortexError` must account for the stage and SNN variants, and (breaking, #74) the new `UnsupportedOperation` variant.
+`OlmoeForward` was renamed to `MoeForward`. Exhaustive matches on `CortexError` must account for the stage and SNN variants, (breaking, #74) the `UnsupportedOperation` variant, and (breaking, [#130](https://github.com/rmems/cortex-tensor/pull/130)) the three SNN validation variants above.
 
 ---
 
-*Last updated: October 16, 2026*
+*Last updated: October 19, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `d125119` (main)*
+*Package tip reference: `c44231a` (main)*
