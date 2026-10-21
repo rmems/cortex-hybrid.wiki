@@ -54,6 +54,7 @@ cortex-tensor/
 ├── rust-toolchain.toml        # 1.99.0
 ├── Cargo.toml
 ├── AGENTS.md
+├── CLAUDE.md                  # imports AGENTS.md; Claude-only notes (#135)
 └── README.md
 ```
 
@@ -85,7 +86,7 @@ Allowed core dependencies: `serde`, `serde_json`, `thiserror`, `rand`, and **`en
 
 ### Published package contents
 
-`Cargo.toml` `exclude` drops agent, CI, and dev-only paths from the crates.io package: `/.agents/`, `/.coderabbit.yaml`, `/.github/`, `/.gitignore`, `/AGENTS.md`, `/codecov.yml`, and `/rust-toolchain.toml`. Sources, tests, licenses, README, and CHANGELOG still ship. `rust-toolchain.toml` stays in the git repo so local and CI builds use the pin; dependents see the MSRV through `rust-version`.
+`Cargo.toml` `exclude` drops agent, CI, and dev-only paths from the crates.io package: `/.agents/`, `/.coderabbit.yaml`, `/.github/`, `/.gitignore`, `/AGENTS.md`, `/CLAUDE.md` (added in [#135](https://github.com/rmems/cortex-tensor/pull/135)), `/codecov.yml`, and `/rust-toolchain.toml`. Sources, tests, licenses, README, and CHANGELOG still ship. `rust-toolchain.toml` stays in the git repo so local and CI builds use the pin; dependents see the MSRV through `rust-version`.
 
 ### Candle zip patch
 
