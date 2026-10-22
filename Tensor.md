@@ -43,7 +43,7 @@ Since [#138](https://github.com/rmems/cortex-tensor/pull/138) (issue #101, commi
 |--------|-------|
 | `try_reshape` / `reshape` | Same numel |
 | `reshape_in_place` | Reinterpret contiguous layout without copy |
-| `try_transpose` / `transpose` | 2-D only |
+| `try_transpose` / `transpose` | 2-D only; returns immediately when either axis is zero, so a shape like `[usize::MAX, 0]` doesn't iterate the huge axis, and the copy strides the input instead of computing offsets ([#129](https://github.com/rmems/cortex-tensor/pull/129)) |
 | `try_add` / `try_sub` / `try_mul` | Element-wise |
 | `scale` / `add_scalar` | Broadcast scalar |
 
@@ -62,6 +62,6 @@ Since [#138](https://github.com/rmems/cortex-tensor/pull/138) (issue #101, commi
 
 ---
 
-*Last updated: October 19, 2026*
+*Last updated: October 21, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `c44231a` (main)*
+*Package tip reference: `9f7e095` (main)*

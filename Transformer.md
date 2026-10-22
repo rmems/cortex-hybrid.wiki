@@ -51,7 +51,9 @@ token embed + pos embed → N × TransformerBlock → final LN → LM head
 | `TransformerLM::try_new_seeded(cfg, seed)` / `try_new_with_rng(cfg, rng)` | Same config + seed always rebuilds the same model (pinned ChaCha8 stream, #138) |
 | `try_forward` / `forward` | Logits `[seq, vocab]` |
 | `try_hidden_states` / `hidden_states` | Post-block hidden before LM head |
-| `param_count()` | Estimated params |
+| `TransformerConfig::estimated_params()` | Counts token and positional embeddings, blocks, final LN, and LM head with checked math; saturates at `usize::MAX` on overflow. `tiny()` reports 1,874,688 (the positional embedding was missing before [#129](https://github.com/rmems/cortex-tensor/pull/129), issue #99) |
+| `TransformerConfig::try_estimated_params()` | Same count; returns `InvalidConfig` on overflow instead of saturating (#129) |
+| `param_count()` | Sums the allocated tensors' `numel()`, including each block's stored tensors, so edits to public weight fields are reflected (#129) |
 
 Requires `seq_len ≤ max_seq_len`. Prefer `try_*` in new code.
 
@@ -62,6 +64,6 @@ Requires `seq_len ≤ max_seq_len`. Prefer `try_*` in new code.
 
 ---
 
-*Last updated: October 19, 2026*
+*Last updated: October 21, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `c44231a` (main)*
+*Package tip reference: `9f7e095` (main)*

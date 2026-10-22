@@ -29,7 +29,7 @@ drop rest of checkpoint (no long-lived full-file mapping)
 | Kind | Role |
 |------|------|
 | F32 | Gate (rank-2 required) and embeddings |
-| F16 | Embeddings |
+| F16 | Embeddings; only the requested row is decoded (`decode_f16` checks the slice is exactly `hidden * 2` bytes, [#128](https://github.com/rmems/cortex-tensor/pull/128), GH#100) |
 | Q8_0 | Token-row dequant via `dequantize_q8_0` |
 | Q5_K | Token-row dequant via `dequantize_q5_k`; each 64-wide group is 32 low-nibble then 32 high-nibble values, matching llama.cpp `dequantize_row_q5_K` (regression pinned in [#123](https://github.com/rmems/cortex-tensor/pull/123), closes #88) |
 | Q6_K | Token-row dequant via `dequantize_q6_k` |
@@ -57,6 +57,6 @@ Shapes are outermost-first (`[vocab, hidden]` for token rows). Gate weights are 
 
 ---
 
-*Last updated: October 19, 2026*
+*Last updated: October 21, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `5e41e52` (main)*
+*Package tip reference: `9f7e095` (main)*

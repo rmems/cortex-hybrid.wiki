@@ -39,15 +39,15 @@ Optional resample / L2 after dequant. Default keeps checkpoint-native `hidden_si
 
 | Method | Notes |
 |--------|-------|
-| `load(path, num_experts, top_k)` | Mode = `StubUniform` |
+| `load(path, num_experts, top_k)` | Mode = `RoutingMode::default()` (`DenseSim`), so a loaded checkpoint routes through its gate weights. Before [#126](https://github.com/rmems/cortex-tensor/pull/126) (closes #90, part of audit #85) `load` hard-coded `StubUniform`, so `is_loaded()` was `true` while `forward` ignored the gate. Stub output now needs an explicit `load_with_mode(.., RoutingMode::StubUniform)` |
 | `load_with_mode(path, n, k, mode)` | Common entry; non-empty path → `open_mapped_checkpoint` → engram-parser |
-| Empty `path` | Stub router (`loaded=false`, quant `"stub"`) |
+| Empty `path` | Stub router (`loaded=false`, quant `"stub"`); `load("", ..)` still reports `DenseSim` as its mode |
 | `num_experts == 0` | Use checkpoint expert count (rejects stored count `0`) |
 | `top_k == 0` | Use `expert_used_count` clamped |
 
 `load_with_family_and_mode` was removed (#62).
 
-A loaded router decodes the F32 gate once, keeps the token-embedding payload, and releases the rest of the checkpoint. `MappedCheckpoint` is a temporary shim around `engram_parser::Checkpoint` ([`checkpoint.rs`](https://github.com/rmems/cortex-tensor/blob/b4e9a65/src/moe/checkpoint.rs)).
+A loaded router decodes the F32 gate once, keeps the token-embedding payload, and releases the rest of the checkpoint. A token lookup decodes only the requested row: F32 and F16 row sizes use checked arithmetic, and the F16 path goes through `decode_f16`, which rejects any slice that is not exactly `hidden * 2` bytes, so it can't be handed the whole `token_embd` payload again ([#128](https://github.com/rmems/cortex-tensor/pull/128), GH#100). Pre-bind GGUF reads borrow the tensor bytes instead of copying them. `MappedCheckpoint` is a temporary shim around `engram_parser::Checkpoint` ([`checkpoint.rs`](https://github.com/rmems/cortex-tensor/blob/b4e9a65/src/moe/checkpoint.rs)).
 
 ## Forward path
 
@@ -97,6 +97,6 @@ No `family()`, `reset_state()`, or synapse-source accessors.
 
 ---
 
-*Last updated: October 19, 2026*
+*Last updated: October 21, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `5e41e52` (main)*
+*Package tip reference: `9f7e095` (main)*
