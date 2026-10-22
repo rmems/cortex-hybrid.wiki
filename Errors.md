@@ -31,13 +31,15 @@ pub type Result<T> = std::result::Result<T, CortexError>;
 | `SnnDuplicateSpike` / `SnnReadoutLength` / `SnnInvalidReadout` | Post-step backend/decoder validation in `SpikingMoeRouter` (#130); see [SNN](SNN#validation) |
 | `UnsupportedOperation { backend, stage_id, category, detail }` | External adapter refused something its capability report does not cover; `category` is a stable key (`stage_kind`, `dtype`, `device`, `policy`), not a ranking (#74) |
 | `InvalidStageId` / `InvalidTopology` / `UnsupportedStage` / `MissingStageParams` / `StageInputArity` / `StageInputKind` / `StageDTypeMismatch` / `MissingStageBinding` / `StageFailed` | Stage layer |
+| `StageParamsMismatch { stage_id, expected, got }` / `InvalidStageParams { stage_id, reason }` | Reference executor params bound for the wrong stage kind, or malformed for the right kind (LayerNorm without bias, RMSNorm with bias) ([#132](https://github.com/rmems/cortex-tensor/pull/132), #97) |
+| `ConflictingStageBinding { name, reason }` | `ExternalBindings` rebind of a name or stage id, or a bound output for a stage the topology produces (#132, #96/#98) |
 | `Io` / `Serde` / `SerdeInputTooLarge` | std / json / bounded fixtures |
 | `Msg` | Catch-all string |
 
-`OlmoeForward` was renamed to `MoeForward`. Exhaustive matches on `CortexError` must account for the stage and SNN variants, (breaking, #74) the `UnsupportedOperation` variant, and (breaking, [#130](https://github.com/rmems/cortex-tensor/pull/130)) the three SNN validation variants above.
+`OlmoeForward` was renamed to `MoeForward`. Exhaustive matches on `CortexError` must account for the stage and SNN variants, (breaking, #74) the `UnsupportedOperation` variant, and (breaking, [#130](https://github.com/rmems/cortex-tensor/pull/130)) the three SNN validation variants above, and (breaking, [#132](https://github.com/rmems/cortex-tensor/pull/132) / `1ca9230`) `StageParamsMismatch`, `InvalidStageParams`, and `ConflictingStageBinding`.
 
 ---
 
-*Last updated: October 19, 2026*
+*Last updated: October 21, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `c44231a` (main)*
+*Package tip reference: `1ca9230` (main)*

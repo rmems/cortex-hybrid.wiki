@@ -17,12 +17,13 @@ Public re-exports from the crate root: `AnnStage`, `AnnTopology`, `AnnExecutor`,
 | `StageKindTag` | Fieldless capability tag (separate dense/gated MLP and layer/RMS norm tags); `as_str()` / `Display` give stable negotiation tokens (`embedding`, `dense_mlp`, `moe_router`, …) |
 | `StageSource` | Input wiring: `External` named ingress or earlier `Stage` |
 | `AnnStage` | One stage: id + kind + sources (no tensor data, no serde) |
-| `AnnTopology` | Validated, topologically ordered graph of stages; supports `sub_span` |
+| `AnnTopology` | Validated, topologically ordered graph of stages; supports `sub_span`. `with_external_stage_deps(stages, deps)` also admits `StageSource::Stage` references to declared ids produced outside the topology (`new` is the empty-deps case; accessor `external_stage_deps()`) |
+| `SubSpan` | Slice returned by `sub_span`, with `external_stage_deps` and `external_inputs`; `to_topology()` turns it into a runnable `AnnTopology` without re-wiring (#98) |
 | `AnnCapabilities` | Which stage kinds and `DType`s a backend can run (now `PartialEq`/`Eq`) |
 | `DType` | `F32` / `F16` / `BF16`; `as_str()` gives `"f32"`, `"f16"`, `"bf16"` |
 | `AnnExecutor` | Execution trait generic over the backend's tensor type (never names `crate::Tensor`) |
-| `ExternalBindings` | Resolves external ingress (tokens or hidden-state tensors) for `run_topology` |
-| `run_topology` | Composition driver over an executor + topology |
+| `ExternalBindings` | Resolves external ingress for `run_topology`: `with_tokens` / `with_tensor` share one name namespace and return `Result<Self>`, rejecting a rebind with `ConflictingStageBinding` (#96, breaking); `with_stage_output(StageId, &T)` binds an externally computed stage output for a sub-span (#98) |
+| `run_topology` | Composition driver over an executor + topology. Before the first `execute` it checks every referenced external name and every declared stage dependency is bound (`MissingStageBinding`) and that no bound output names a stage the topology produces (`ConflictingStageBinding`), so a stateful backend is never left half-advanced. Bound stage outputs are inputs and are not returned |
 
 Descriptors intentionally omit device fields and cross-backend wire formats (deferred to RM-1827).
 
@@ -31,6 +32,19 @@ Descriptors intentionally omit device fields and cross-backend wire formats (def
 Dense CPU `f32` backend (`backend` id `"reference"`). Reuses the same kernels as `TransformerLM::try_forward`, so a topology from `ReferenceExecutor::from_transformer` reproduces that forward pass bit for bit.
 
 Supported stage tags include embedding, attention, layer/RMS norm, dense MLP, add, and readout. **MoE router, MoE expert, and gated MLP** stages are in the vocabulary but are rejected with `CortexError::UnsupportedStage`.
+
+Parameter checks ([#132](https://github.com/rmems/cortex-tensor/pull/132), `1ca9230`, issue #97): a stage with no bound params is `MissingStageParams`; params bound for a different stage kind are `StageParamsMismatch { stage_id, expected, got }` (both `StageKindTag` tokens); a LayerNorm without a bias, or an RMSNorm *with* a bias, is `InvalidStageParams` (the RMS bias is rejected, not silently dropped, because the reference RMSNorm has no bias term). `ReferenceExecutor::LAYER_NORM_EPS` is public so hand-bound params don't need to hard-code `1e-5`.
+
+### Running a sub-span
+
+```mermaid
+flowchart LR
+  T["AnnTopology"] -->|"sub_span(start, end)"| S["SubSpan"]
+  S -->|"to_topology()"| ST["AnnTopology<br/>with external_stage_deps"]
+  B["ExternalBindings<br/>with_stage_output / with_tokens / with_tensor"] --> R["run_topology"]
+  ST --> R
+  R -->|"preflight: all ingress + deps bound"| X["AnnExecutor::execute per stage"]
+```
 
 `ReferenceExecutor` implements `ExternalAdapterMarker`. Its adapter report is CPU-only, unbatched, with no sequence cache and `hidden_state_io: true`; it lists `F16`/`BF16`, `Cuda`/`Metal`, and every unsupported stage tag as explicit refusals. Inherent `ReferenceExecutor::export_hidden(&Tensor)` and `import_hidden(&HiddenStateBuffer)` copy row-major `f32`; import rejects a non-`f32` buffer with `StageDTypeMismatch` and an element-count/shape mismatch with `StageFailed`. An imported buffer can feed `run_topology` without re-embedding.
 
@@ -72,6 +86,6 @@ Integration tests: `tests/candle_executor.rs` (Candle) and `tests/adapter_contra
 
 ---
 
-*Last updated: October 16, 2026*
+*Last updated: October 21, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `d125119` (main)*
+*Package tip reference: `1ca9230` (main)*
