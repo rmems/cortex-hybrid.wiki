@@ -64,8 +64,8 @@ flowchart LR
 
 | Feature | Type | Notes |
 |---------|------|-------|
-| `neuromod` | `snn::NeuromodNetwork` | Wraps `neuromod::SpikingNetwork` (0.7) behind `SnnBackend`. `frozen_evaluation` reports `false` until neuromod ships `step_frozen`. |
-| `axon-encoder` | `snn::AxonEncoder` | Adapts any `axon_encoder::Encoder` to `SnnEncoder`; spikes net to ±1.0 per channel per tick. |
+| `neuromod` | `snn::NeuromodNetwork` | Wraps `neuromod::SpikingNetwork` (0.7) behind `SnnBackend`. Needs exactly one LIF neuron per channel, each with a strictly positive finite weight in `weights[..num_channels]`; `new` seeds identity wiring (neuron *i* on channel *i* at max weight) so every channel can spike. `step_frozen` calls neuromod's `step_frozen` (no STDP or trace updates), so `frozen_evaluation` is `true`. `with_seed` / `set_seed` install a caller-owned `StdRng` used via `step_with_rng` and reseeded on `reset`; `caller_rng` is `true` only while a seed is set ([#131](https://github.com/rmems/cortex-tensor/pull/131)). |
+| `axon-encoder` | `snn::AxonEncoder` | Adapts any `axon_encoder::Encoder` to `SnnEncoder`; spikes net to ±1.0 per channel per tick. Built on axon-encoder 0.6, where `PopulationEncoder` encodes every input (`channel = input × neurons + neuron`); when `inputs × neurons` exceeds 65,536 `u16` spike ids, `encode` returns `InvalidConfig` before the encoder or backend moves, instead of panicking ([#133](https://github.com/rmems/cortex-tensor/pull/133)). |
 
 ```toml
 cortex-tensor = { git = "https://github.com/rmems/cortex-tensor", branch = "main", features = ["neuromod"] }
