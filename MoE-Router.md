@@ -86,6 +86,8 @@ Before the engram-parser 0.3.0 migration the gate was read transposed (`W[dim * 
 | `top_k()` | Configured k |
 | Accessors | `is_loaded`, `architecture`, `routing_tensor_name`, sizes, `routing_mode`, … |
 
+Since [#154](https://github.com/rmems/cortex-tensor/pull/154) (RM-2098, closes #110, commit `f325fe6`), `forward`, `extract_token_embedding`, and `extract_token_embedding_with_options` take `&self` instead of `&mut self`; none of them mutated the router, so existing callers still compile and a loaded router can be shared by reference.
+
 No `family()`, `reset_state()`, or synapse-source accessors.
 
 ## Related

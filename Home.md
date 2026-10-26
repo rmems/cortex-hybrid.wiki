@@ -60,4 +60,4 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 *Last updated: October 25, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `727970b` (main)*
+*Package tip reference: `7718db3` (main)*

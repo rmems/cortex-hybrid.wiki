@@ -33,7 +33,7 @@ Dense CPU `f32` backend (`backend` id `"reference"`). Reuses the same kernels as
 
 Supported stage tags include embedding, attention, layer/RMS norm, dense MLP, add, and readout. **MoE router, MoE expert, and gated MLP** stages are in the vocabulary but are rejected with `CortexError::UnsupportedStage`.
 
-Parameter checks ([#132](https://github.com/rmems/cortex-tensor/pull/132), `1ca9230`, issue #97): a stage with no bound params is `MissingStageParams`; params bound for a different stage kind are `StageParamsMismatch { stage_id, expected, got }` (both `StageKindTag` tokens); a LayerNorm without a bias, or an RMSNorm *with* a bias, is `InvalidStageParams` (the RMS bias is rejected, not silently dropped, because the reference RMSNorm has no bias term). `ReferenceExecutor::LAYER_NORM_EPS` is public so hand-bound params don't need to hard-code `1e-5`.
+Parameter checks ([#132](https://github.com/rmems/cortex-tensor/pull/132), `1ca9230`, issue #97): a stage with no bound params is `MissingStageParams`; params bound for a different stage kind are `StageParamsMismatch { stage_id, expected, got }` (both `StageKindTag` tokens); a LayerNorm without a bias, or an RMSNorm *with* a bias, is `InvalidStageParams` (the RMS bias is rejected, not silently dropped, because the reference RMSNorm has no bias term). Since [#146](https://github.com/rmems/cortex-tensor/pull/146) (RM-1418, commit `f154a9f`), `CandleExecutor` also returns `StageParamsMismatch { expected, got }` for wrong-kind params; it used to report `MissingStageParams`, so a wiring bug looked like an unbound stage. `ReferenceExecutor::LAYER_NORM_EPS` is public so hand-bound params don't need to hard-code `1e-5`.
 
 ### Running a sub-span
 

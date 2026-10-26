@@ -20,11 +20,13 @@ Scaled multi-head dot-product attention with **causal-prefix softmax** ([`src/tr
 
 Since PR [#122](https://github.com/rmems/cortex-tensor/pull/122) (issue #94), query row `r` is softmaxed over its visible prefix `0..=r` only and future slots are written as exact `0.0`; the additive causal mask is no longer materialised. `attn × V` also sums only value rows `0..=r`, so a NaN / `±Inf` at a future position can't reach earlier tokens through `0.0 * NaN`. An all-`-Inf` visible prefix is uniform over the prefix (not over future tokens). Rows with a finite visible score and finite future scores give the same output as before; finite `attn × V` results are bit-identical to the dense product.
 
+Since [#152](https://github.com/rmems/cortex-tensor/pull/152) (RM-2091, commit `f591f2e`), `try_forward` scales and causal-softmaxes the scores in place on the `try_batched_matmul` output (one `[nh, seq, seq]` buffer instead of four, plus an O(seq) scratch row), and every linear layer in attention and `FeedForward` adds its bias in place through the crate-private `add_row_bias` instead of tiling it into a `[seq, dim]` tensor and copying through `try_add`. Each element sees the same operations in the same order, so outputs are bit-identical and the public API is unchanged.
+
 ```mermaid
 flowchart LR
   X["x [seq, dim]"] --> QKV["Q / K / V projections"]
-  QKV --> S["scores = Q·Kᵀ / √hd"]
-  S --> P["softmax over prefix 0..=r<br/>future slots = 0.0"]
+  QKV --> S["scores = Q·Kᵀ (try_batched_matmul)"]
+  S --> P["in place: scale by 1/√hd, softmax over prefix 0..=r<br/>future slots = 0.0"]
   P --> C["attn × V over rows 0..=r"]
   C --> O["out projection"]
 ```
