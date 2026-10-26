@@ -27,6 +27,10 @@ pub struct Tensor {
 
 Overflowing shape products return `CortexError::SizeOverflow` instead of wrapping (#76, #51).
 
+Since [#143](https://github.com/rmems/cortex-tensor/pull/143) (RM-1418, commit `727970b`): a shape that passes the `isize::MAX` layout check but cannot be backed by the allocator (for example `Tensor::try_zeros(&[1 << 38])`) returns `CortexError::AllocationFailed { shape, bytes }` instead of aborting the process. This covers `try_zeros`, `try_ones`, `try_full`, `try_randn*`, and the ops that allocate a fresh output buffer from a shape: `try_matmul`, `try_batched_matmul`, `try_layer_norm`, `try_rms_norm`, `try_embedding`, and `try_causal_mask`. They reserve through the crate-private `try_reserve_f32` (`Vec::try_reserve_exact`). `SizeOverflow` still covers element counts or strides that are not representable.
+
+Limits stated in the code: buffers sized from an existing tensor (`try_transpose`, `try_softmax_last`, `scale`, elementwise and activation methods, attention head reshapes) still allocate infallibly, so only the first `nh·seq²` buffer of `MultiHeadAttention::try_forward` is covered (the rest is tracked in issue #103). The guard covers the reservation only; with Linux memory overcommit the kernel can still kill the process when pages are first touched.
+
 ### Random init (`randn`)
 
 Since [#138](https://github.com/rmems/cortex-tensor/pull/138) (issue #101, commit `ad2a932`): `try_randn` returns `InvalidConfig` unless `mean` is finite and `std` is finite and `>= 0`, and also if a finite but huge `mean`/`std` overflows `f32` while sampling. `randn` panics in those cases. Box-Muller now uses both outputs of each draw and no longer clamps the tails, so random streams differ from earlier releases. The `*_seeded` model constructors use a crate-private `seeded_rng(seed)`, a pinned ChaCha8 stream from the new `rand_chacha` dependency, because `StdRng`'s algorithm may change between `rand` releases.

@@ -33,7 +33,7 @@ flowchart LR
 
 Pre-LayerNorm style residual stack: attention → residual → MLP (`FeedForward`) → residual. Constructed with `new(dim, num_heads, ff_dim)`, `try_new`, `try_new_seeded(…, seed)`, or `try_new_with_rng(…, rng)`.
 
-`FeedForward` and `TransformerBlock` constructors return `InvalidConfig` for a zero `dim` or `ff_dim` (the `new` variants panic). Since [#138](https://github.com/rmems/cortex-tensor/pull/138) (issue #101), `FeedForward` scales `w1` by `1/sqrt(dim)` and `w2` by `1/sqrt(ff_dim)` (each matmul's fan-in); `w2` used `1/sqrt(dim)` before, so default-constructed FFN output variance grew with `ff_dim / dim`.
+`FeedForward` and `TransformerBlock` constructors return `InvalidConfig` for a zero `dim` or `ff_dim` (the `new` variants panic). Since [#144](https://github.com/rmems/cortex-tensor/pull/144) (RM-1418, commit `d2fa339`), deserialization does the same: `FeedForward::validate_wire` rejects a `w1` of `[0, ff_dim]` or `[dim, 0]` with `InvalidConfig` ("must be nonzero"), which also covers `TransformerBlock` payloads. Before, such a payload deserialized into an FFN that silently evaluated to `x + b2`. Since [#138](https://github.com/rmems/cortex-tensor/pull/138) (issue #101), `FeedForward` scales `w1` by `1/sqrt(dim)` and `w2` by `1/sqrt(ff_dim)` (each matmul's fan-in); `w2` used `1/sqrt(dim)` before, so default-constructed FFN output variance grew with `ff_dim / dim`.
 
 ## TransformerLM / TransformerConfig
 

@@ -20,6 +20,7 @@ pub type Result<T> = std::result::Result<T, CortexError>;
 | `TokenIndex` | OOV embedding ids |
 | `InvalidEpsilon` / `ZeroWidth` | Norm kernels |
 | `SizeOverflow` | Checked numel / stride products |
+| `AllocationFailed { shape, bytes }` | The shape is representable but the allocator refused the buffer; returned instead of aborting through `handle_alloc_error` ([#143](https://github.com/rmems/cortex-tensor/pull/143), `727970b`) |
 | `InvalidConfig` | Config / expert counts |
 | `ModelLoad` | Path + reason |
 | `UnsupportedFormat` | Quant / arch / tensor layout |
@@ -36,7 +37,7 @@ pub type Result<T> = std::result::Result<T, CortexError>;
 | `Io` / `Serde` / `SerdeInputTooLarge` | std / json / bounded fixtures |
 | `Msg` | Catch-all string |
 
-`OlmoeForward` was renamed to `MoeForward`. Exhaustive matches on `CortexError` must account for the stage and SNN variants, (breaking, #74) the `UnsupportedOperation` variant, and (breaking, [#130](https://github.com/rmems/cortex-tensor/pull/130)) the three SNN validation variants above, and (breaking, [#132](https://github.com/rmems/cortex-tensor/pull/132) / `1ca9230`) `StageParamsMismatch`, `InvalidStageParams`, and `ConflictingStageBinding`.
+`OlmoeForward` was renamed to `MoeForward`. Exhaustive matches on `CortexError` must account for the stage and SNN variants, (breaking, #74) the `UnsupportedOperation` variant, and (breaking, [#130](https://github.com/rmems/cortex-tensor/pull/130)) the three SNN validation variants above, and (breaking, [#132](https://github.com/rmems/cortex-tensor/pull/132) / `1ca9230`) `StageParamsMismatch`, `InvalidStageParams`, and `ConflictingStageBinding`, and ([#143](https://github.com/rmems/cortex-tensor/pull/143)) `AllocationFailed`.
 
 ---
 

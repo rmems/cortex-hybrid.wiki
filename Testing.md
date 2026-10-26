@@ -41,6 +41,10 @@ Since [#130](https://github.com/rmems/cortex-tensor/pull/130): `spike_boost_prom
 
 Since [#138](https://github.com/rmems/cortex-tensor/pull/138): `try_randn_rejects_bad_params`, `try_randn_rejects_overflowing_std`, `try_randn_with_rng_is_reproducible` (`tensor/mod.rs`); `ffn_rejects_zero_dims`, `seeded_stream_is_pinned` (golden ChaCha8 values), `seeded_block_is_reproducible`, `ffn_output_variance_is_near_input_variance` (`transformer/block.rs`); `seeded_model_is_reproducible` (`transformer/model.rs`).
 
+## Allocation failure
+
+Since [#143](https://github.com/rmems/cortex-tensor/pull/143): `unbackable_shape_is_an_error_not_an_abort` and `allocation_failed_message_names_shape_and_bytes` in `tensor/mod.rs` pin `AllocationFailed` across the constructors at the largest `f32` count that passes the layout check, and pin that one element past it is still `SizeOverflow`; `unbackable_output_shapes_are_errors_not_aborts` (`tensor/ops.rs`) covers `try_causal_mask` and `try_matmul` and checks that an empty `try_embedding` still short-circuits. Since [#144](https://github.com/rmems/cortex-tensor/pull/144): `standalone_ffn_and_block_wire_reject_zero_extents` in `tests/reference_serde.rs`.
+
 ## Integration / golden suites (`tests/`)
 
 | File | Role |
