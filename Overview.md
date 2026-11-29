@@ -2,9 +2,7 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
-Wiki map for **rmems/cortex-tensor**, grounded in package `main` @ `b4e9a65` (PR [#119](https://github.com/rmems/cortex-tensor/pull/119): bind checkpoints through engram-parser 0.3.0).
+Wiki map for **rmems/cortex-hybrid**, grounded in package `main` @ `b4e9a65` (PR [#119](https://github.com/rmems/cortex-hybrid/pull/119): bind checkpoints through engram-parser 0.3.0).
 
 Devin org wiki (if available):  
 https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/cortex-tensor?branch=main
@@ -35,5 +33,4 @@ https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/cortex-tensor?bra
 ---
 
 *Last updated: October 16, 2026*
-*Updated by: Wiki Keeper (Grok Bot)*
 *Package tip reference: `b4e9a65` (main)*

@@ -2,10 +2,8 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
 ```text
-cortex-tensor/
+cortex-hybrid/
 ├── src/
 │   ├── lib.rs                 # re-exports Tensor, stage types, CortexError, Result
 │   ├── error.rs               # CortexError + HybridError alias
@@ -66,7 +64,7 @@ cortex-tensor/
 |---------|---------|--------|
 | *(none)* | yes | Core crate + engram-parser 0.3.0 (`safetensors`; no `mmap`) |
 | `neuromod` | off | `snn::NeuromodNetwork` over `neuromod` 0.7 |
-| `axon-encoder` | off | `snn::AxonEncoder` over `axon-encoder` 0.6 ([#133](https://github.com/rmems/cortex-tensor/pull/133)) |
+| `axon-encoder` | off | `snn::AxonEncoder` over `axon-encoder` 0.6 ([#133](https://github.com/rmems/cortex-hybrid/pull/133)) |
 | `candle` | off | `adapter::CandleExecutor` over `candle-core` / `candle-nn` 0.11 (CPU only) |
 | `burn` | off | `stage::BurnAdapter` structured policy stub; adds no dependency |
 
@@ -74,13 +72,13 @@ cortex-tensor/
 
 | Field | Value |
 |-------|-------|
-| package | `cortex-tensor` |
-| lib name | `cortex_tensor` |
+| package | `cortex-hybrid` |
+| lib name | `cortex_hybrid` |
 | edition | `2024` |
 | rust-version | `1.99.0` (equal to `rust-toolchain.toml` channel) |
-| release profile | none; the `opt-level=3` / fat-LTO profile was removed in [#136](https://github.com/rmems/cortex-tensor/pull/136) (#116) |
+| release profile | none; the `opt-level=3` / fat-LTO profile was removed in [#136](https://github.com/rmems/cortex-hybrid/pull/136) (#116) |
 | publish | `false` until a release is intended (#136) |
-| docs / keywords | `documentation = docs.rs/cortex-tensor`; keywords and `science`/`algorithms` categories (#136) |
+| docs / keywords | `documentation = docs.rs/cortex-hybrid`; keywords and `science`/`algorithms` categories (#136) |
 
 Standalone workspace (`[workspace]` empty) so it detaches from parent workspaces.
 
@@ -88,7 +86,7 @@ Allowed core dependencies: `serde`, `serde_json`, `thiserror`, `rand`, and **`en
 
 ### Published package contents
 
-`Cargo.toml` uses an `include` allow list, `["src/**", "LICENSE-*", "README.md", "CHANGELOG.md"]` ([#136](https://github.com/rmems/cortex-tensor/pull/136), #116), so agent and CI config, `CLAUDE.md`, `tests/` and fixtures stay out of the package without an exclude list. Cargo adds `Cargo.toml` and `Cargo.lock` itself. `rust-toolchain.toml` stays in the git repo so local and CI builds use the pin; dependents see the MSRV through `rust-version`. The crate is `publish = false` for now.
+`Cargo.toml` uses an `include` allow list, `["src/**", "LICENSE-*", "README.md", "CHANGELOG.md"]` ([#136](https://github.com/rmems/cortex-hybrid/pull/136), #116), so agent and CI config, `CLAUDE.md`, `tests/` and fixtures stay out of the package without an exclude list. Cargo adds `Cargo.toml` and `Cargo.lock` itself. `rust-toolchain.toml` stays in the git repo so local and CI builds use the pin; dependents see the MSRV through `rust-version`. The crate is `publish = false` for now.
 
 ### Candle zip patch
 
@@ -97,5 +95,4 @@ When this repository is the Cargo root, `[patch.crates-io]` remaps `zip` to `com
 ---
 
 *Last updated: October 16, 2026*
-*Updated by: Wiki Keeper (Grok Bot)*
 *Package tip reference: `d125119` (main)*

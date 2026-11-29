@@ -2,11 +2,9 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+`src/stage/` — backend-neutral ANN stage-execution contracts (RM-1822, #69) and the dense CPU reference executor. The external-adapter capability contract lives in `src/adapter.rs` (#58, merged in [#74](https://github.com/rmems/cortex-hybrid/pull/74) / `d125119`); the optional Candle executor and Burn policy stub are child modules under `src/adapter/`.
 
-`src/stage.rs` — backend-neutral ANN stage-execution contracts (RM-1822, #69) and the dense CPU reference executor. The external-adapter capability contract lives in `src/adapter.rs` (#58, merged in [#74](https://github.com/rmems/cortex-tensor/pull/74) / `d125119`); the optional Candle executor and Burn policy stub are child modules under `src/adapter/`.
-
-Public re-exports from the crate root: `AnnStage`, `AnnTopology`, `AnnExecutor`, `ReferenceExecutor`, `StageId`, `StageKind`. `cortex_tensor::stage` also re-exports the adapter contract types (`ExternalAdapter`, `ExternalAdapterMarker`, `AdapterCapabilities`, `BackendLimitations`, `DeviceClass`, `HiddenStateBuffer`, `NegotiationDocument`), plus `BurnAdapter` with `features = ["burn"]`. The `adapter` module is now compiled in every build. With `features = ["candle"]`, `cortex_tensor::adapter` additionally exports `CandleExecutor`, `CandleTensor`, bind weight structs, and `import_hidden_state` / `export_hidden_state`.
+Public re-exports from the crate root: `AnnStage`, `AnnTopology`, `AnnExecutor`, `ReferenceExecutor`, `StageId`, `StageKind`. `cortex_hybrid::stage` also re-exports the adapter contract types (`ExternalAdapter`, `ExternalAdapterMarker`, `AdapterCapabilities`, `BackendLimitations`, `DeviceClass`, `HiddenStateBuffer`, `NegotiationDocument`), plus `BurnAdapter` with `features = ["burn"]`. The `adapter` module is now compiled in every build. With `features = ["candle"]`, `cortex_hybrid::adapter` additionally exports the Candle executor, tensor type, and bind-weight structs.
 
 ## Vocabulary
 
@@ -33,7 +31,7 @@ Dense CPU `f32` backend (`backend` id `"reference"`). Reuses the same kernels as
 
 Supported stage tags include embedding, attention, layer/RMS norm, dense MLP, add, and readout. **MoE router, MoE expert, and gated MLP** stages are in the vocabulary but are rejected with `CortexError::UnsupportedStage`.
 
-Parameter checks ([#132](https://github.com/rmems/cortex-tensor/pull/132), `1ca9230`, issue #97): a stage with no bound params is `MissingStageParams`; params bound for a different stage kind are `StageParamsMismatch { stage_id, expected, got }` (both `StageKindTag` tokens); a LayerNorm without a bias, or an RMSNorm *with* a bias, is `InvalidStageParams` (the RMS bias is rejected, not silently dropped, because the reference RMSNorm has no bias term). Since [#146](https://github.com/rmems/cortex-tensor/pull/146) (RM-1418, commit `f154a9f`), `CandleExecutor` also returns `StageParamsMismatch { expected, got }` for wrong-kind params; it used to report `MissingStageParams`, so a wiring bug looked like an unbound stage. `ReferenceExecutor::LAYER_NORM_EPS` is public so hand-bound params don't need to hard-code `1e-5`.
+Parameter checks ([#132](https://github.com/rmems/cortex-hybrid/pull/132), `1ca9230`, issue #97): a stage with no bound params is `MissingStageParams`; params bound for a different stage kind are `StageParamsMismatch { stage_id, expected, got }` (both `StageKindTag` tokens); a LayerNorm without a bias, or an RMSNorm *with* a bias, is `InvalidStageParams` (the RMS bias is rejected, not silently dropped, because the reference RMSNorm has no bias term). Since [#146](https://github.com/rmems/cortex-hybrid/pull/146) (RM-1418, commit `f154a9f`), `CandleExecutor` also returns `StageParamsMismatch { expected, got }` for wrong-kind params; it used to report `MissingStageParams`, so a wiring bug looked like an unbound stage. `ReferenceExecutor::LAYER_NORM_EPS` is public so hand-bound params don't need to hard-code `1e-5`.
 
 ### Running a sub-span
 
@@ -87,5 +85,14 @@ Integration tests: `tests/candle_executor.rs` (Candle) and `tests/adapter_contra
 ---
 
 *Last updated: October 21, 2026*
-*Updated by: Wiki Keeper (Grok Bot)*
 *Package tip reference: `1ca9230` (main)*
+
+## Typed stage errors on main
+
+Match `UnsupportedStage.kind` and `StageParamsMismatch.expected` and `got` as `StageKindTag` values. `StageDTypeMismatch.expected` is a list of `DType` values and `got` is `ReportedDType`, which represents either a shared stage dtype or a backend-native dtype. `run_topology` preflights supported stage kinds and ingress dtypes before calling the executor. Unscoped execution failures receive stage context.
+
+## Portable CPU hidden state on main
+
+`ReferenceExecutor::export_hidden` produces an owned `HiddenStateBuffer` for contiguous row-major CPU `f32`. Use `cpu_f32_meta` to validate shape, dtype, and payload length before reading the metadata. `ReferenceExecutor::import_hidden` accepts the validated copy. The round-trip tests check exact floating-point bit patterns, including signed zero. The typed errors and this copy contract are documented for the pinned main revision.
+
+[Stage executor](https://github.com/rmems/cortex-hybrid/blob/aa402d4694926d06893e19b451203ce2f8d16da2/src/stage/exec.rs) | [Interchange tests](https://github.com/rmems/cortex-hybrid/blob/aa402d4694926d06893e19b451203ce2f8d16da2/tests/hidden_state_interchange.rs) | [Changelog](https://github.com/rmems/cortex-hybrid/blob/aa402d4694926d06893e19b451203ce2f8d16da2/CHANGELOG.md)

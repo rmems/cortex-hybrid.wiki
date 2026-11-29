@@ -1,14 +1,13 @@
-# cortex-tensor
+# cortex-hybrid
 
 ![Banner](images/banner.jpg)
-
 
 [![DeepWiki](https://deepwiki.com/badge.svg)](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/cortex-tensor?branch=main)
 **Backend-neutral ANN stage layer and deterministic `Vec<f32>` reference backend for hybrid ANN/SNN systems.**
 
-**Version:** 0.1.0 | **Edition:** 2024 | **MSRV:** 1.99.0 | **License:** MIT OR Apache-2.0
+**Published:** [0.2.0 on crates.io](https://crates.io/crates/cortex-hybrid/0.2.0) | **Main manifest:** 0.3.0 | **Edition:** 2024 | **MSRV:** 1.97.1 | **License:** MIT OR Apache-2.0
 
-`cortex-tensor` exposes ANN stage contracts (`AnnStage`, `AnnExecutor`) plus an in-tree reference backend (row-major `Tensor`, transformer blocks, dense MoE). Checkpoint parsing stays in published **engram-parser 0.3.0** (consume [#47](https://github.com/rmems/cortex-tensor/issues/47) / [#119](https://github.com/rmems/cortex-tensor/pull/119)); orchestration stays in `hybrid-fusion`.
+`cortex-hybrid` exposes ANN stage contracts (`AnnStage`, `AnnExecutor`) plus an in-tree reference backend (row-major `Tensor`, transformer blocks, dense MoE). Checkpoint parsing stays in published **engram-parser 0.3.0** (consume [#47](https://github.com/rmems/cortex-hybrid/issues/47) / [#119](https://github.com/rmems/cortex-hybrid/pull/119)); orchestration stays in `hybrid-fusion`.
 
 ## Design Goals
 
@@ -59,5 +58,11 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 ---
 
 *Last updated: October 25, 2026*
-*Updated by: Wiki Keeper (Grok Bot)*
 *Package tip reference: `7718db3` (main)*
+
+## Refresh references
+
+- Wiki updates by Codex (OpenAI).
+- [Source revision checked](https://github.com/rmems/cortex-hybrid/tree/aa402d4694926d06893e19b451203ce2f8d16da2).
+- [Devin DeepWiki](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/cortex-tensor?branch=main) under the former repository name.
+- [Typed stage errors and CPU interchange on main](Stage#typed-stage-errors-on-main).

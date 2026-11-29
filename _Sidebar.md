@@ -1,4 +1,4 @@
-**cortex-tensor**
+**cortex-hybrid**
 
 - [Home](Home)
 - [Getting Started](Getting-Started)

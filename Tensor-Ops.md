@@ -2,8 +2,6 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
 `src/tensor/ops.rs` — free functions on `&Tensor`. Prefer `try_*`; panic-style names wrap them for pre-1.0 compatibility.
 
 | Function | Role |
@@ -14,13 +12,13 @@
 | `try_rms_norm` / `rms_norm` | RMSNorm |
 | `try_softmax` / `softmax` | Last-axis stable softmax; `try_*` rejects rank `> 2` |
 | `try_embedding` / `embedding` | Gather rows; OOV → `TokenIndex` |
-| `try_causal_mask` / `causal_mask` | Additive causal attention mask; still public for callers and golden tests, but `MultiHeadAttention` no longer uses it ([#122](https://github.com/rmems/cortex-tensor/pull/122)) |
+| `try_causal_mask` / `causal_mask` | Additive causal attention mask; still public for callers and golden tests, but `MultiHeadAttention` no longer uses it ([#122](https://github.com/rmems/cortex-hybrid/pull/122)) |
 
 These power `transformer` forward paths and `ReferenceExecutor`.
 
 ## Finite-value policy (`tensor::finite`)
 
-Documented policy for softmax / LayerNorm / RMSNorm / L2 (#50, docs #55), plus activations and reductions ([#124](https://github.com/rmems/cortex-tensor/pull/124), issue #95):
+Documented policy for softmax / LayerNorm / RMSNorm / L2 (#50, docs #55), plus activations and reductions ([#124](https://github.com/rmems/cortex-hybrid/pull/124), issue #95):
 
 | Constant | Value |
 |----------|-------|
@@ -50,5 +48,4 @@ Attention applies the softmax policy only to each row's causal prefix (see [Tran
 ---
 
 *Last updated: October 18, 2026*
-*Updated by: Wiki Keeper (Grok Bot)*
 *Package tip reference: `a0fd18e` (main)*
